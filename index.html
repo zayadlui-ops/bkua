@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Безкоштовний український переклад книг прямо в браузері: завантажте книгу й отримайте EPUB, FB2, PDF, HTML або TXT.">
+<meta name="theme-color" content="#0f2a63">
+<link rel="canonical" href="https://bkua.pp.ua/">
+<meta property="og:title" content="Книги українською">
+<meta property="og:description" content="Завантажте книгу — отримайте український переклад. Безкоштовно, без реєстрації.">
+<meta property="og:url" content="https://bkua.pp.ua/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2068%22%3E%3Crect%20x%3D%2212%22%20y%3D%227%22%20width%3D%2246%22%20height%3D%2258%22%20rx%3D%223%22%20fill%3D%22%23efe6cf%22/%3E%3Cpath%20d%3D%22M55%2010v52M56.6%2010v52M15%2063.2h40%22%20stroke%3D%22%23cdbf9b%22%20stroke-width%3D%22.7%22/%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%2246%22%20height%3D%2258%22%20rx%3D%223%22%20fill%3D%22%231d4ea1%22/%3E%3Crect%20x%3D%227%22%20y%3D%223%22%20width%3D%228%22%20height%3D%2258%22%20rx%3D%223%22%20fill%3D%22%2312306b%22/%3E%3Crect%20x%3D%2217%22%20y%3D%229%22%20width%3D%2230%22%20height%3D%2246%22%20rx%3D%221.5%22%20fill%3D%22none%22%20stroke%3D%22%23f7c600%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%222%201.6%22/%3E%3Crect%20x%3D%2230.7%22%20y%3D%2220.3%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2228.1%22%20y%3D%2222.9%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2233.3%22%20y%3D%2222.9%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2225.5%22%20y%3D%2225.5%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2235.9%22%20y%3D%2225.5%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2222.9%22%20y%3D%2228.1%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2230.7%22%20y%3D%2228.1%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23d9232d%22/%3E%3Crect%20x%3D%2238.5%22%20y%3D%2228.1%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2220.3%22%20y%3D%2230.7%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2228.1%22%20y%3D%2230.7%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23d9232d%22/%3E%3Crect%20x%3D%2230.7%22%20y%3D%2230.7%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23d9232d%22/%3E%3Crect%20x%3D%2233.3%22%20y%3D%2230.7%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23d9232d%22/%3E%3Crect%20x%3D%2241.1%22%20y%3D%2230.7%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2222.9%22%20y%3D%2233.3%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2230.7%22%20y%3D%2233.3%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23d9232d%22/%3E%3Crect%20x%3D%2238.5%22%20y%3D%2233.3%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2225.5%22%20y%3D%2235.9%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2235.9%22%20y%3D%2235.9%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2228.1%22%20y%3D%2238.5%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2233.3%22%20y%3D%2238.5%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Crect%20x%3D%2230.7%22%20y%3D%2241.1%22%20width%3D%222.4%22%20height%3D%222.4%22%20fill%3D%22%23f7c600%22/%3E%3Cpath%20d%3D%22M41%203h8v17l-4-3.5L41%2020z%22%20fill%3D%22%23d9232d%22/%3E%3C/svg%3E">
+<title>Книги українською — переклад і збірка книг</title>
+<style>
+:root{--bg:#f2f5fb;--surf:#fff;--ink:#0f1b3d;--mute:#59647f;--line:#d9e0ee;--acc:#1d4ea1;--acc-ink:#fff;--sun:#f7c600;--sun-ink:#1b1500;--red:#c8102e;--hd:#0f2a63;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1124;--surf:#111a35;--ink:#e8edfa;--mute:#98a5c6;--line:#243158;--acc:#7ea6ff;--acc-ink:#0a1124;--hd:#0c1a40;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap,main{max-width:880px;margin:0 auto;padding-left:18px;padding-right:18px}
+header.top{background:var(--hd);color:#fff;border-bottom:6px solid var(--sun)}
+header.top .wrap{display:flex;align-items:center;gap:18px;padding-top:26px;padding-bottom:24px}
+.logo{flex:none;width:64px;height:68px;display:block}.logo svg{width:100%;height:100%;display:block}
+h1{margin:0;font:700 clamp(1.6rem,4.5vw,2.3rem)/1.15 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.2px}
+.sub{margin:6px 0 0;color:#c4d0ee;font-size:.98rem;max-width:44em}
+.orn{height:12px;background:var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Crect x='8' y='1' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='6' y='3' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='10' y='3' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='4' y='5' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='8' y='5' width='2' height='2' fill='%231a1a1a'/%3E%3Crect x='12' y='5' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='6' y='7' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='10' y='7' width='2' height='2' fill='%23c8102e'/%3E%3Crect x='8' y='9' width='2' height='2' fill='%23c8102e'/%3E%3C/svg%3E") repeat-x left center;border-bottom:1px solid var(--line)}
+main{padding-top:22px;padding-bottom:50px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;min-width:30%;padding:11px 12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:12px;font:600 .95rem system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.tabs button:hover{border-color:var(--acc)}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+section{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:20px}
+section[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label,.btn,input,select,textarea{font:inherit;font-size:.95rem}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop:focus-within{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.drop input{display:none}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:var(--acc-ink);border:1px solid var(--acc);border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:transparent;color:var(--acc)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--sun-ink);font-size:1.02rem;padding:12px 22px}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn:focus-visible,.tabs button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=text],input[type=password],input[type=number],select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=password]{width:100%}
+ol.ch{list-style:none;margin:14px 0;padding:0;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+ol.ch li{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:.92rem}
+ol.ch li:last-child{border:0}
+ol.ch .n{color:var(--mute);min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+ol.ch .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.ch .w{color:var(--mute);white-space:nowrap}
+.msg{color:var(--mute);font-size:.92rem;margin:8px 0}
+.err{color:#d03a3a}
+progress{width:100%;height:10px;accent-color:var(--acc);margin:6px 0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.meta label{display:flex;flex-direction:column;gap:4px;color:var(--mute)}
+#cvp{height:96px;border-radius:6px;border:1px solid var(--line)}
+.fmts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+footer{margin-top:28px;text-align:center}
+.support{border:1px solid var(--line);background:var(--surf);border-radius:16px;padding:22px 18px}
+.support p{margin:0 0 14px;color:var(--mute)}
+.fine{margin:16px 0 0;color:var(--mute);font-size:.82rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 68" role="img" aria-label="Книги українською"><rect x="12" y="7" width="46" height="58" rx="3" fill="#efe6cf"/><path d="M55 10v52M56.6 10v52M15 63.2h40" stroke="#cdbf9b" stroke-width=".7"/><rect x="7" y="3" width="46" height="58" rx="3" fill="#1d4ea1"/><rect x="7" y="3" width="8" height="58" rx="3" fill="#12306b"/><rect x="17" y="9" width="30" height="46" rx="1.5" fill="none" stroke="#f7c600" stroke-width="1" stroke-dasharray="2 1.6"/><rect x="30.7" y="20.3" width="2.4" height="2.4" fill="#f7c600"/><rect x="28.1" y="22.9" width="2.4" height="2.4" fill="#f7c600"/><rect x="33.3" y="22.9" width="2.4" height="2.4" fill="#f7c600"/><rect x="25.5" y="25.5" width="2.4" height="2.4" fill="#f7c600"/><rect x="35.9" y="25.5" width="2.4" height="2.4" fill="#f7c600"/><rect x="22.9" y="28.1" width="2.4" height="2.4" fill="#f7c600"/><rect x="30.7" y="28.1" width="2.4" height="2.4" fill="#d9232d"/><rect x="38.5" y="28.1" width="2.4" height="2.4" fill="#f7c600"/><rect x="20.3" y="30.7" width="2.4" height="2.4" fill="#f7c600"/><rect x="28.1" y="30.7" width="2.4" height="2.4" fill="#d9232d"/><rect x="30.7" y="30.7" width="2.4" height="2.4" fill="#d9232d"/><rect x="33.3" y="30.7" width="2.4" height="2.4" fill="#d9232d"/><rect x="41.1" y="30.7" width="2.4" height="2.4" fill="#f7c600"/><rect x="22.9" y="33.3" width="2.4" height="2.4" fill="#f7c600"/><rect x="30.7" y="33.3" width="2.4" height="2.4" fill="#d9232d"/><rect x="38.5" y="33.3" width="2.4" height="2.4" fill="#f7c600"/><rect x="25.5" y="35.9" width="2.4" height="2.4" fill="#f7c600"/><rect x="35.9" y="35.9" width="2.4" height="2.4" fill="#f7c600"/><rect x="28.1" y="38.5" width="2.4" height="2.4" fill="#f7c600"/><rect x="33.3" y="38.5" width="2.4" height="2.4" fill="#f7c600"/><rect x="30.7" y="41.1" width="2.4" height="2.4" fill="#f7c600"/><path d="M41 3h8v17l-4-3.5L41 20z" fill="#d9232d"/></svg></span><div><h1>Книги українською</h1><p class="sub">Завантажте книгу — отримаєте український переклад. Безкоштовно, без реєстрації: усе відбувається на вашому комп’ютері, текст нікуди не надсилається.</p></div></div></header>
+<div class="orn" aria-hidden="true"></div>
+<main>
+<div class="tabs" role="tablist">
+<button role="tab" id="tb0" aria-selected="true" aria-controls="p0">Авто-переклад</button>
+<button role="tab" id="tb1" aria-selected="false" aria-controls="p1">Вручну: розбити</button>
+<button role="tab" id="tb2" aria-selected="false" aria-controls="p2">Збірка і обкладинка</button>
+</div>
+
+<section id="p0" role="tabpanel" aria-labelledby="tb0">
+<div class="msg">Переклад виконує вбудований перекладач браузера прямо на вашому комп’ютері. Потрібен Chrome 138+ або Edge 148+ (на комп’ютері, не на телефоні). Під час першого запуску браузер один раз завантажить мовну модель.</div>
+<div class="row"><label>Мова оригіналу:
+<select id="sl"><option value="auto">визначити автоматично</option><option value="en">англійська</option><option value="de">німецька</option><option value="fr">французька</option><option value="es">іспанська</option><option value="it">італійська</option><option value="pl">польська</option><option value="ru">російська</option><option value="pt">португальська</option><option value="cs">чеська</option><option value="tr">турецька</option><option value="ja">японська</option><option value="zh">китайська</option><option value="ko">корейська</option></select></label></div>
+<label class="drop">Виберіть книгу (.txt, .md, .fb2, .html)<input type="file" id="f0" accept=".txt,.md,.fb2,.html,.htm,text/plain"></label>
+<div class="msg" id="m0">Файл ще не вибрано.</div>
+<div class="row"><button class="btn" id="go" disabled>Перекласти українською</button><button class="btn alt" id="stop" hidden>Зупинити</button></div>
+<progress id="pg" value="0" max="1" hidden style="width:100%"></progress>
+<ol class="ch" id="list0" hidden></ol>
+<div class="msg">Тримайте вкладку відкритою й активною, поки йде переклад. Це машинний переклад: для художньої книги його варто пройти редактором.</div>
+</section>
+
+<section id="p1" role="tabpanel" aria-labelledby="tb1" hidden>
+<label class="drop">Виберіть або перетягніть файл книги (.txt, .md, .fb2, .html)
+<input type="file" id="f1" accept=".txt,.md,.fb2,.html,.htm,text/plain"></label>
+<div class="row">
+<label>Мій шаблон заголовка розділу (regex, необов’язково):</label>
+<input type="text" id="rx" placeholder="напр. ^(Chapter|CHAPTER) \d+">
+</div>
+<div class="row">
+<label>Якщо розділів не знайдено, ділити по <input type="number" id="wc" value="3000" min="500" step="500" style="width:90px"> слів</label>
+<button class="btn alt" id="re" disabled>Розбити знову</button>
+</div>
+<div class="msg" id="m1">Файл ще не вибрано.</div>
+<ol class="ch" id="list" hidden></ol>
+<div class="row">
+<select id="fmt"><option value="txt">Файли .txt</option><option value="md">Файли .md</option></select>
+<button class="btn" id="dl" disabled>Завантажити всі розділи (.zip)</button>
+</div>
+<div class="msg">Файли називаються 001_назва, 002_назва… — порядок номерів потрібен для зворотного збирання. Не змінюйте цифри на початку назви під час перекладу.</div>
+</section>
+
+<section id="p2" role="tabpanel" aria-labelledby="tb2" hidden>
+<label class="drop">Виберіть усі перекладені файли розділів (можна одразу кілька)
+<input type="file" id="f2" multiple accept=".txt,.md,text/plain"></label>
+<div class="msg" id="m2">Файли ще не вибрано. Порядок визначається за назвою файлу.</div>
+<ol class="ch" id="list2" hidden></ol>
+<div class="meta">
+<label>Назва книги<input type="text" id="bt" placeholder="Необов’язково"></label>
+<label>Автор<input type="text" id="au" placeholder="Необов’язково"></label>
+</div>
+<div class="row">
+<label class="btn alt" style="cursor:pointer">Додати обкладинку (JPG, PNG)<input type="file" id="cv" accept="image/jpeg,image/png" hidden></label>
+<img id="cvp" alt="Обкладинка" hidden>
+<button class="btn alt" id="cvx" hidden>Прибрати</button>
+</div>
+<div class="row"><label>Роздільник між розділами в TXT:
+<select id="sep"><option value="plain">порожні рядки</option><option value="line">лінія ———</option></select></label></div>
+<div class="fmts">
+<button class="btn" data-f="epub" disabled>Зібрати EPUB</button>
+<button class="btn" data-f="fb2" disabled>Зібрати FB2</button>
+<button class="btn" data-f="pdf" disabled>Зібрати PDF</button>
+<button class="btn alt" data-f="html" disabled>Зібрати HTML</button>
+<button class="btn alt" data-f="txt" disabled>Зібрати TXT</button>
+</div>
+<div class="msg">Обкладинка потрапляє в EPUB, FB2, PDF і HTML (у TXT її немає). Для PDF відкриється вікно друку — виберіть «Зберегти як PDF».</div>
+</section>
+<footer>
+<div class="support"><p>Сайт безкоштовний і без реклами. Якщо він став вам у пригоді — можна підтримати розробника.</p>
+<a class="btn sun" href="https://linktr.ee/Laptop360" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#c8102e" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.9 4.5 6.4 4.5c2 0 3.5 1 4.6 2.6l1 1.5 1-1.5c1.1-1.6 2.6-2.6 4.6-2.6 3.5 0 5.5 3.7 4 7.2C19.500 16.400 12 21 12 21z"/></svg> Підтримати розробника</a></div>
+<p class="fine">Переклад виконує вбудований Translator API браузера. Поділ книги на частини з відновленням після зупинки натхненний проєктом deusyu/translate-book (MIT).</p>
+</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let book={name:'книга',text:''},chapters=[],parts=[];
+
+// вкладки
+const TB=['tb0','tb1','tb2'];
+TB.forEach((id,i)=>$(id).onclick=()=>{TB.forEach((x,j)=>{$(x).setAttribute('aria-selected',i==j);$('p'+j).hidden=i!=j})});
+
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+const slug=s=>s.replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_|_$/g,'').slice(0,40)||'chapter';
+const pad=n=>String(n).padStart(3,'0');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const read=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsText(f)});
+
+function fromFb2(src){
+ const d=new DOMParser().parseFromString(src,'text/xml');
+ const out=[];
+ const title=d.querySelector('book-title');
+ d.querySelectorAll('body').forEach(b=>{
+  if(b.getAttribute('name')==='notes')return;
+  b.querySelectorAll('section').forEach(s=>{
+   if(s.querySelector('section'))return;
+   const t=s.querySelector(':scope > title');
+   out.push('# '+(t?t.textContent.replace(/\s+/g,' ').trim():'Розділ'));
+   s.querySelectorAll(':scope > p, :scope > poem p, :scope > epigraph p').forEach(p=>out.push(p.textContent.trim()));
+  });
+ });
+ return {text:out.join('\n\n'),title:title?title.textContent:''};
+}
+function fromHtml(src){
+ const d=new DOMParser().parseFromString(src,'text/html');
+ const out=[];
+ d.body.querySelectorAll('h1,h2,h3,p').forEach(e=>out.push(e.tagName[0]==='H'?'# '+e.textContent.trim():e.textContent.trim()));
+ return out.join('\n\n');
+}
+
+function split(){
+ const lines=book.text.replace(/\r\n?/g,'\n').split('\n');
+ let re;
+ try{re=$('rx').value.trim()?new RegExp($('rx').value.trim(),'i'):
+  /^\s*(#{1,2}\s+\S.*|(chapter|part|book|розділ|частина|глава|книга)\s+([0-9]+|[ivxlcdm]+|[а-яіїєґ'’-]+)\b.{0,60}|(розділ|глава|частина)\s*[.:]?\s*)$/i}
+ catch(e){$('m1').textContent='Помилка в regex: '+e.message;$('m1').className='msg err';return}
+ const cs=[];let cur=null;
+ for(const ln of lines){
+  if(ln.length<90&&ln.trim()&&re.test(ln)){
+   if(cur)cs.push(cur);
+   cur={title:ln.replace(/^#+\s*/,'').trim(),body:[]};
+  }else{
+   if(!cur)cur={title:'Вступ',body:[]};
+   cur.body.push(ln);
+  }
+ }
+ if(cur)cs.push(cur);
+ let res=cs.filter(c=>c.body.join('').trim()||c.title!=='Вступ').map(c=>({title:c.title,text:c.body.join('\n').trim()}));
+ let note='';
+ if(res.length<2){
+  const lim=+$('wc').value||3000;
+  const paras=book.text.split(/\n\s*\n/);
+  res=[];let buf=[],n=0;
+  for(const p of paras){buf.push(p);n+=words(p);if(n>=lim){res.push({title:'Частина '+(res.length+1),text:buf.join('\n\n')});buf=[];n=0}}
+  if(buf.length)res.push({title:'Частина '+(res.length+1),text:buf.join('\n\n')});
+  note=' Заголовків розділів не знайдено — книгу поділено за обсягом.';
+ }
+ chapters=res;
+ show(note);
+}
+function show(note){
+ const l=$('list');l.hidden=false;l.innerHTML='';
+ chapters.forEach((c,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="n">${pad(i+1)}</span><span class="t">${esc(c.title)}</span><span class="w">${words(c.text)} сл.</span>`;
+  l.appendChild(li);
+ });
+ $('m1').className='msg';
+ $('m1').textContent=`«${book.name}»: ${chapters.length} розділів, ${words(book.text)} слів.`+(note||'');
+ $('dl').disabled=!chapters.length;$('re').disabled=false;
+}
+
+$('f1').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ let src=await read(f);const ext=f.name.split('.').pop().toLowerCase();
+ book.name=f.name.replace(/\.[^.]+$/,'');
+ if(ext==='fb2'){const r=fromFb2(src);src=r.text;if(r.title)book.name=r.title}
+ else if(ext==='html'||ext==='htm')src=fromHtml(src);
+ book.text=src;
+ if(!src.trim()){$('m1').textContent='Файл порожній або нечитабельний.';$('m1').className='msg err';return}
+ split();
+};
+$('re').onclick=split;
+
+// ZIP (без стиснення)
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return ~c>>>0};
+function zip(files){
+ const enc=new TextEncoder(),chunks=[],cen=[];let off=0;
+ for(const f of files){
+  const nm=enc.encode(f.name),cr=crc(f.data),sz=f.data.length;
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+  h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,cr,true);
+  h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+  chunks.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+  c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,cr,true);
+  c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,nm);
+  off+=30+nm.length+sz;
+ }
+ const cs=cen.reduce((a,b)=>a+(b.byteLength),0);
+ const e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
+ e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...chunks,...cen,e.buffer],{type:'application/zip'});
+}
+function save(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('dl').onclick=()=>{
+ const ext=$('fmt').value,enc=new TextEncoder();
+ const files=chapters.map((c,i)=>({
+  name:`${pad(i+1)}_${slug(c.title)}.${ext}`,
+  data:enc.encode((ext==='md'?'# ':'')+c.title+'\n\n'+c.text+'\n')
+ }));
+ save(zip(files),slug(book.name)+'_розділи.zip');
+};
+
+// збирання
+const nat=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true});
+$('f2').onchange=async e=>{
+ parts=[];
+ for(const f of e.target.files)parts.push({name:f.name,text:(await read(f)).replace(/\r\n?/g,'\n').trim()});
+ parts.sort(nat);
+ const l=$('list2');l.hidden=!parts.length;l.innerHTML='';
+ parts.forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="n">${i+1}</span><span class="t">${esc(p.name)}</span><span class="w">${words(p.text)} сл.</span>`;
+  l.appendChild(li);
+ });
+ $('m2').textContent=parts.length?`Вибрано файлів: ${parts.length}, разом ${words(parts.map(p=>p.text).join(' '))} слів. Перевірте порядок у списку.`:'Файли не вибрано.';
+ document.querySelectorAll('.fmts .btn').forEach(b=>b.disabled=!parts.length);
+};
+// обкладинка
+let cover=null;
+$('cv').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!/^image\/(jpeg|png)$/.test(f.type)){$('m2').textContent='Обкладинка має бути у форматі JPG або PNG.';$('m2').className='msg err';return}
+ const bytes=new Uint8Array(await f.arrayBuffer());
+ let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ const b64=btoa(bin);
+ cover={bytes,b64,mime:f.type,ext:f.type==='image/png'?'png':'jpg',uri:`data:${f.type};base64,${b64}`};
+ $('cvp').src=cover.uri;$('cvp').hidden=false;$('cvx').hidden=false;$('m2').className='msg';
+};
+$('cvx').onclick=()=>{cover=null;$('cv').value='';$('cvp').hidden=true;$('cvx').hidden=true};
+
+const meta=()=>({t:$('bt').value.trim()||'Без назви',a:$('au').value.trim()});
+function chaptersOf(){
+ return parts.map((p,i)=>{
+  let bl=p.text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(bl.length<=2&&p.text.split('\n').length>5)bl=p.text.split('\n').map(x=>x.trim()).filter(Boolean);
+  let title='Розділ '+(i+1);
+  if(bl.length&&bl[0].length<120&&!bl[0].includes('\n'))title=bl.shift().replace(/^#+\s*/,'');
+  return {title,paras:bl};
+ });
+}
+
+function buildTxt(){
+ const {t,a}=meta(),sep=$('sep').value==='line'?'\n\n———\n\n':'\n\n\n';
+ const head=($('bt').value.trim()?t+'\n':'')+(a?a+'\n':'');
+ return new Blob([(head?head+'\n\n':'')+parts.map(p=>p.text).join(sep)+'\n'],{type:'text/plain;charset=utf-8'});
+}
+
+function htmlDoc(){
+ const {t,a}=meta(),cs=chaptersOf();
+ const body=cs.map(c=>`<section><h2>${esc(c.title)}</h2>${c.paras.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}</section>`).join('\n');
+ const top=cover?`<div class="cover"><img src="${cover.uri}" alt="Обкладинка"></div>`:'';
+ return `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title><style>body{max-width:40em;margin:2em auto;padding:0 1em;font:1.1em/1.6 Georgia,serif}h1,.au{text-align:center}.au{color:#555}h2{margin-top:2.5em}p{text-align:justify;margin:0 0 .7em}.cover{text-align:center}.cover img{max-width:100%;max-height:92vh}@media print{.cover{break-after:page}.cover img{max-height:250mm}section{break-before:page}section h2{margin-top:0}}@page{margin:20mm}</style></head><body>${top}<h1>${esc(t)}</h1>${a?`<p class="au">${esc(a)}</p>`:''}${body}</body></html>`;
+}
+
+const XH=(t,b)=>`<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="uk" xml:lang="uk"><head><meta charset="utf-8"/><title>${esc(t)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body>${b}</body></html>`;
+function buildEpub(){
+ const {t,a}=meta(),cs=chaptersOf(),enc=new TextEncoder(),F=[],items=[],spine=[];
+ const add=(n,x)=>F.push({name:n,data:typeof x==='string'?enc.encode(x):x});
+ const id='urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():Date.now());
+ add('mimetype','application/epub+zip');
+ add('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+ add('OEBPS/style.css','body{font-family:serif;line-height:1.5}h1,h2{text-align:center;margin:1.5em 0}p{margin:0 0 .6em;text-indent:1.2em;text-align:justify}img.cv{max-width:100%;height:auto}');
+ if(cover){
+  add('OEBPS/cover.'+cover.ext,cover.bytes);
+  add('OEBPS/cover.xhtml',XH(t,`<div style="text-align:center"><img class="cv" src="cover.${cover.ext}" alt="Обкладинка"/></div>`));
+  items.push(`<item id="cover-img" href="cover.${cover.ext}" media-type="${cover.mime}" properties="cover-image"/>`,'<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>');
+  spine.push('<itemref idref="cover"/>');
+ }
+ cs.forEach((c,i)=>{
+  const n=`ch${pad(i+1)}.xhtml`;
+  add('OEBPS/'+n,XH(c.title,`<h2>${esc(c.title)}</h2>`+c.paras.map(x=>`<p>${esc(x)}</p>`).join('')));
+  items.push(`<item id="c${i}" href="${n}" media-type="application/xhtml+xml"/>`);spine.push(`<itemref idref="c${i}"/>`);
+ });
+ add('OEBPS/nav.xhtml',XH('Зміст','<nav epub:type="toc" id="toc"><h1>Зміст</h1><ol style="list-style:none">'+cs.map((c,i)=>`<li><a href="ch${pad(i+1)}.xhtml">${esc(c.title)}</a></li>`).join('')+'</ol></nav>'));
+ add('OEBPS/content.opf',`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${esc(t)}</dc:title><dc:language>uk</dc:language>${a?`<dc:creator>${esc(a)}</dc:creator>`:''}<meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/>${items.join('')}</manifest><spine>${spine.join('')}</spine></package>`);
+ return new Blob([zip(F)],{type:'application/epub+zip'});
+}
+
+function buildFb2(){
+ const {t,a}=meta(),cs=chaptersOf(),w=a.split(/\s+/).filter(Boolean);
+ const au=w.length>1?`<first-name>${esc(w.slice(0,-1).join(' '))}</first-name><last-name>${esc(w[w.length-1])}</last-name>`:`<nickname>${esc(a||'Невідомий автор')}</nickname>`;
+ const cid='cover.'+(cover?cover.ext:'jpg');
+ const x=`<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink"><description><title-info><genre>prose</genre><author>${au}</author><book-title>${esc(t)}</book-title>${cover?`<coverpage><image l:href="#${cid}"/></coverpage>`:''}<lang>uk</lang></title-info><document-info><author><nickname>book-splitter</nickname></author><date>${new Date().toISOString().slice(0,10)}</date><id>${crypto.randomUUID?crypto.randomUUID():Date.now()}</id><version>1.0</version></document-info></description><body><title><p>${esc(t)}</p></title>${cs.map(c=>`<section><title><p>${esc(c.title)}</p></title>${c.paras.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</body>${cover?`<binary id="${cid}" content-type="${cover.mime}">${cover.b64}</binary>`:''}</FictionBook>`;
+ return new Blob([x],{type:'application/x-fictionbook+xml'});
+}
+
+function printPdf(){
+ const f=document.createElement('iframe');
+ f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+ document.body.appendChild(f);
+ f.onload=()=>setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},400);
+ f.srcdoc=htmlDoc();
+}
+
+document.querySelectorAll('.fmts .btn').forEach(b=>b.onclick=()=>{
+ const f=b.dataset.f,tt=$('bt').value.trim(),n=tt?slug(tt):'переклад';
+ if(f==='pdf')return printPdf();
+ if(f==='epub')save(buildEpub(),n+'.epub');
+ if(f==='fb2')save(buildFb2(),n+'.fb2');
+ if(f==='html')save(new Blob([htmlDoc()],{type:'text/html;charset=utf-8'}),n+'.html');
+ if(f==='txt')save(buildTxt(),n+'.txt');
+});
+
+// ===== автопереклад: вбудований перекладач браузера (Translator API) =====
+const T={pieces:[],stop:false,running:false,tr:null,lang:null};
+const HAS='Translator' in self;
+addEventListener('beforeunload',e=>{if(T.running){e.preventDefault();e.returnValue=''}});
+
+const sub=b=>{
+ if(b.length<=1500)return[b];
+ const s=b.match(/[^.!?…]+[.!?…]+["»”)]*\s*|.+$/g)||[b],o=[];let c='';
+ for(const x of s){if(c&&(c+x).length>1200){o.push(c.trim());c=''}c+=x}
+ if(c.trim())o.push(c.trim());return o;
+};
+function mkPieces(){
+ T.pieces=[];T.tr=null;T.lang=null;
+ chapters.forEach((c,i)=>{
+  let bl=(c.title+'\n\n'+c.text).split(/\n\s*\n/).map(x=>x.trim().replace(/\s*\n\s*/g,' ')).filter(Boolean);
+  if(bl.length<=2&&c.text.split('\n').length>5)bl=[c.title].concat(c.text.split('\n').map(x=>x.trim()).filter(Boolean));
+  bl.flatMap(sub).forEach((b,j)=>T.pieces.push({ch:i,idx:j,src:b,out:/\p{L}/u.test(b)?null:b}));
+ });
+}
+$('f0').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ let src=await read(f);const ext=f.name.split('.').pop().toLowerCase();
+ book.name=f.name.replace(/\.[^.]+$/,'');
+ if(ext==='fb2'){const r=fromFb2(src);src=r.text;if(r.title)book.name=r.title}
+ else if(ext==='html'||ext==='htm')src=fromHtml(src);
+ if(!src.trim()){$('m0').textContent='Файл порожній або нечитабельний.';$('m0').className='msg err';return}
+ book.text=src;split();mkPieces();paint();
+ $('m0').className='msg';
+ $('m0').textContent=`«${book.name}»: ${chapters.length} розділів, ${words(src)} слів, ${T.pieces.length} фрагментів.`;
+ if(!HAS){$('m0').className='msg err';$('m0').textContent+=' Цей браузер не підтримує вбудований перекладач: відкрийте сайт у Chrome 138+ або Edge 148+ на комп’ютері.';$('go').disabled=true}
+ else $('go').disabled=false;
+ $('go').textContent='Перекласти українською';$('pg').hidden=true;
+};
+function paint(){
+ const tot=chapters.map(()=>0),dn=tot.slice(),bad=tot.slice();
+ T.pieces.forEach(p=>{tot[p.ch]++;if(p.out!=null)dn[p.ch]++;else if(p.fail)bad[p.ch]=1});
+ $('pg').max=T.pieces.length||1;$('pg').value=dn.reduce((a,b)=>a+b,0);
+ const l=$('list0');l.hidden=false;l.innerHTML='';
+ chapters.forEach((c,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="n">${pad(i+1)}</span><span class="t">${esc(c.title)}</span><span class="w">${dn[i]===tot[i]?'готово':bad[i]?'помилка':dn[i]+'/'+tot[i]}</span>`;
+  l.appendChild(li);
+ });
+}
+function showParts(){
+ const l=$('list2');l.hidden=!parts.length;l.innerHTML='';
+ parts.forEach((p,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="n">${i+1}</span><span class="t">${esc(p.name)}</span><span class="w">${words(p.text)} сл.</span>`;
+  l.appendChild(li);
+ });
+ $('m2').className='msg';
+ $('m2').textContent=`Розділів: ${parts.length}, разом ${words(parts.map(p=>p.text).join(' '))} слів.`;
+ document.querySelectorAll('.fmts .btn').forEach(b=>b.disabled=!parts.length);
+}
+async function prepare(){
+ if(T.tr)return;
+ let src=T.lang||$('sl').value;
+ if(src==='auto'){
+  if(!('LanguageDetector' in self))throw new Error('Браузер не вміє визначати мову — виберіть мову оригіналу зі списку.');
+  $('m0').textContent='Визначаю мову книги…';
+  const d=await LanguageDetector.create();
+  const r=await d.detect(book.text.slice(0,3000));
+  src=r[0]&&r[0].detectedLanguage;
+  if(!src||src==='und')throw new Error('Не вдалося визначити мову — виберіть її зі списку.');
+ }
+ if(src==='uk')throw new Error('Книга вже українською.');
+ T.lang=src;
+ const o={sourceLanguage:src,targetLanguage:'uk'};
+ if(await Translator.availability(o)==='unavailable')throw new Error(`Пара «${src} → uk» недоступна на цьому пристрої.`);
+ T.tr=await Translator.create({...o,monitor(m){m.addEventListener('downloadprogress',e=>{$('m0').textContent='Завантажую мовну модель: '+Math.round(e.loaded*100)+'%'})}});
+}
+async function run(){
+ if(T.running)return;
+ Object.assign(T,{running:true,stop:false});
+ $('go').hidden=true;$('stop').hidden=false;$('pg').hidden=false;$('m0').className='msg';
+ let err='',n=0;
+ try{
+  await prepare();
+  $('m0').textContent='Перекладаю…';
+  for(const p of T.pieces){
+   if(T.stop)break;
+   if(p.out!=null)continue;
+   try{p.out=(await T.tr.translate(p.src)).trim();p.fail=null}
+   catch(e){p.fail=e.message;err=e.message;break}
+   $('pg').value=+$('pg').value+1;
+   if(++n%15===0)paint();
+  }
+ }catch(e){err=e.name==='NotAllowedError'?'Браузер просить повторити дію — натисніть кнопку ще раз.':e.message}
+ T.running=false;$('stop').hidden=true;$('go').hidden=false;paint();
+ const done=T.pieces.filter(p=>p.out!=null).length;
+ if(done===T.pieces.length){
+  parts=chapters.map((c,i)=>({name:pad(i+1)+'_'+slug(c.title)+'.txt',text:T.pieces.filter(p=>p.ch===i).map(p=>p.out).join('\n\n')}));
+  showParts();
+  $('m0').textContent='Готово! У вкладці «Збірка» додайте обкладинку й завантажте книгу.';
+  $('tb2').click();
+ }else{
+  $('m0').className='msg err';
+  $('m0').textContent=`Перекладено ${done} із ${T.pieces.length} фрагментів.`+(err?' '+err:' Зупинено.')+' Натисніть «Продовжити» — готові частини повторно не перекладаються.';
+  $('go').textContent='Продовжити переклад';
+ }
+}
+$('go').onclick=run;
+$('stop').onclick=()=>{T.stop=true};
+</script>
+</body>
+</html>
