@@ -93,7 +93,8 @@ footer{margin-top:28px;text-align:center}
 <label>Побажання (необов’язково)<input type="text" id="ex" placeholder="напр.: імена героїв не перекладати"></label>
 </div>
 </div>
-<label class="drop">Виберіть книгу (.txt, .md, .fb2, .html)<input type="file" id="f0" accept=".txt,.md,.fb2,.html,.htm,text/plain"></label>
+<div class="row"><label><input type="checkbox" id="pimg" checked> Для PDF: витягувати ілюстрації</label></div>
+<label class="drop">Виберіть книгу (.txt, .md, .fb2, .html, .pdf)<input type="file" id="f0" accept=".txt,.md,.fb2,.html,.htm,.pdf,application/pdf,text/plain"></label>
 <div class="msg" id="m0">Файл ще не вибрано.</div>
 <div class="row"><button class="btn" id="go" disabled>Перекласти українською</button><button class="btn alt" id="stop" hidden>Зупинити</button><button class="btn alt" id="rst" hidden>Почати заново</button></div>
 <progress id="pg" value="0" max="1" hidden style="width:100%"></progress>
@@ -103,7 +104,7 @@ footer{margin-top:28px;text-align:center}
 
 <section id="p1" role="tabpanel" aria-labelledby="tb1" hidden>
 <label class="drop">Виберіть або перетягніть файл книги (.txt, .md, .fb2, .html)
-<input type="file" id="f1" accept=".txt,.md,.fb2,.html,.htm,text/plain"></label>
+<input type="file" id="f1" accept=".txt,.md,.fb2,.html,.htm,.pdf,application/pdf,text/plain"></label>
 <div class="row">
 <label>Мій шаблон заголовка розділу (regex, необов’язково):</label>
 <input type="text" id="rx" placeholder="напр. ^(Chapter|CHAPTER) \d+">
@@ -118,12 +119,12 @@ footer{margin-top:28px;text-align:center}
 <select id="fmt"><option value="txt">Файли .txt</option><option value="md">Файли .md</option></select>
 <button class="btn" id="dl" disabled>Завантажити всі розділи (.zip)</button>
 </div>
-<div class="msg">Файли називаються 001_назва, 002_назва… — порядок номерів потрібен для зворотного збирання. Не змінюйте цифри на початку назви під час перекладу.</div>
+<div class="msg">Файли називаються 001_назва, 002_назва… — порядок номерів потрібен для зворотного збирання. Не змінюйте цифри на початку назви під час перекладу. Рядки виду [[IMG:N]] — місця ілюстрацій: залишайте їх без змін; самі картинки лежать в архіві в папці images.</div>
 </section>
 
 <section id="p2" role="tabpanel" aria-labelledby="tb2" hidden>
-<label class="drop">Виберіть усі перекладені файли розділів (можна одразу кілька)
-<input type="file" id="f2" multiple accept=".txt,.md,text/plain"></label>
+<label class="drop">Виберіть усі перекладені файли розділів (можна одразу кілька). Ілюстрації з папки images додайте разом із ними або спершу відкрийте оригінал книги у вкладці «Авто-переклад»
+<input type="file" id="f2" multiple accept=".txt,.md,text/plain,image/*"></label>
 <div class="msg" id="m2">Файли ще не вибрано. Порядок визначається за назвою файлу.</div>
 <ol class="ch" id="list2" hidden></ol>
 <div class="meta">
@@ -166,6 +167,7 @@ footer{margin-top:28px;text-align:center}
 </footer>
 </main>
 
+<script src="vendor/pdf.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let book={name:'книга',text:''},chapters=[],parts=[];
@@ -180,17 +182,36 @@ const pad=n=>String(n).padStart(3,'0');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const read=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsText(f)});
 
+// ===== ілюстрації =====
+const PH=/^\[\[IMG:(\d+)\]\]$/;
+const IMGS={};let imgSeq=0;const pdfSeen=new Set();
+const extOf=m=>({'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','image/svg+xml':'svg'}[m]||'jpg');
+function resetImgs(){for(const k in IMGS)delete IMGS[k];imgSeq=0;pdfSeen.clear()}
+function addImage(bytes,mime){mime=mime==='image/jpg'?'image/jpeg':mime;const id=++imgSeq;IMGS[id]={bytes,mime,ext:extOf(mime)};return id}
+const b64dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64enc=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
+const imgB64=im=>im.b64||(im.b64=b64enc(im.bytes));
+const imgUri=id=>{const im=IMGS[id];return im?`data:${im.mime};base64,${imgB64(im)}`:null};
+
 function fromFb2(src){
  const d=new DOMParser().parseFromString(src,'text/xml');
- const out=[];
+ const out=[],bin={};
+ d.querySelectorAll('binary').forEach(b=>{bin[b.getAttribute('id')]={m:b.getAttribute('content-type')||'image/jpeg',s:b.textContent.replace(/\s+/g,'')}});
  const title=d.querySelector('book-title');
+ const ph=el=>{
+  const h=el.getAttributeNS('http://www.w3.org/1999/xlink','href')||el.getAttribute('l:href')||el.getAttribute('xlink:href')||'';
+  const b=bin[h.replace(/^#/,'')];
+  return b?'[[IMG:'+addImage(b64dec(b.s),b.m)+']]':null;
+ };
  d.querySelectorAll('body').forEach(b=>{
   if(b.getAttribute('name')==='notes')return;
   b.querySelectorAll('section').forEach(s=>{
    if(s.querySelector('section'))return;
    const t=s.querySelector(':scope > title');
    out.push('# '+(t?t.textContent.replace(/\s+/g,' ').trim():'Розділ'));
-   s.querySelectorAll(':scope > p, :scope > poem p, :scope > epigraph p').forEach(p=>out.push(p.textContent.trim()));
+   s.querySelectorAll(':scope > p, :scope > poem p, :scope > epigraph p, :scope > image').forEach(p=>{
+    if(p.localName==='image'){const x=ph(p);if(x)out.push(x)}else out.push(p.textContent.trim());
+   });
   });
  });
  return {text:out.join('\n\n'),title:title?title.textContent:''};
@@ -198,8 +219,182 @@ function fromFb2(src){
 function fromHtml(src){
  const d=new DOMParser().parseFromString(src,'text/html');
  const out=[];
- d.body.querySelectorAll('h1,h2,h3,p').forEach(e=>out.push(e.tagName[0]==='H'?'# '+e.textContent.trim():e.textContent.trim()));
+ d.body.querySelectorAll('h1,h2,h3,p,img').forEach(e=>{
+  if(e.tagName==='IMG'){
+   const m=(e.getAttribute('src')||'').match(/^data:(image\/[\w+.-]+);base64,(.+)$/i);
+   if(m)out.push('[[IMG:'+addImage(b64dec(m[2]),m[1].toLowerCase())+']]');
+   return;
+  }
+  const t=e.textContent.trim();
+  if(t)out.push(e.tagName[0]==='H'?'# '+t:t);
+ });
  return out.join('\n\n');
+}
+// ===== PDF: текст, структура, ілюстрації =====
+function pdfToLines(items){
+ items.sort((a,b)=>b.y-a.y||a.x-b.x);
+ const ls=[];
+ for(const it of items){
+  const L=ls[ls.length-1];
+  if(L&&Math.abs(L.y-it.y)<=Math.max(2,it.h*.35))L.it.push(it);
+  else ls.push({y:it.y,it:[it]});
+ }
+ const out=[];
+ for(const L of ls){
+  L.it.sort((a,b)=>a.x-b.x);
+  let t='',p=null,h=0;
+  for(const i of L.it){
+   if(p){const gap=i.x-(p.x+p.w);if(gap>p.h*.2&&!/\s$/.test(t)&&!/^\s/.test(i.s))t+=' '}
+   t+=i.s;p=i;h=Math.max(h,i.h);
+  }
+  t=t.replace(/\u00AD/g,'').replace(/\s+/g,' ').trim();
+  if(!t)continue;
+  const x=L.it[0].x,last=L.it[L.it.length-1];
+  out.push({y:L.y,x,h,t,w:Math.max(0,last.x+last.w-x)});
+ }
+ return out;
+}
+async function pdfImages(page,OPS,mk){
+ const ol=await page.getOperatorList(),F=ol.fnArray,A=ol.argsArray;
+ const mul=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3],a[4]*b[0]+a[5]*b[2]+b[4],a[4]*b[1]+a[5]*b[3]+b[5]];
+ let m=[1,0,0,1,0,0];const st=[],res=[];
+ for(let i=0;i<F.length;i++){
+  const f=F[i],a=A[i];
+  if(f===OPS.save)st.push(m);
+  else if(f===OPS.restore){if(st.length)m=st.pop()}
+  else if(f===OPS.transform)m=mul(a,m);
+  else if(f===OPS.paintFormXObjectBegin){st.push(m);if(a&&a[0])m=mul(a[0],m)}
+  else if(f===OPS.paintFormXObjectEnd){if(st.length)m=st.pop()}
+  else if(f===OPS.paintImageXObject||f===OPS.paintInlineImageXObject||f===OPS.paintJpegXObject){
+   const w=Math.hypot(m[0],m[1]),h=Math.hypot(m[2],m[3]);
+   if(w<50||h<50)continue;
+   const id=await mk(page,a,f,w,h);
+   if(id)res.push({id,y:(m[1]+m[3])/2+m[5]});
+  }
+ }
+ return res;
+}
+async function pdfOutline(pdf){
+ let ol=null;try{ol=await pdf.getOutline()}catch(e){}
+ if(!ol||ol.length<2)return null;
+ const at={};
+ for(const o of ol){
+  try{
+   let d=o.dest;if(typeof d==='string')d=await pdf.getDestination(d);
+   if(!d)continue;
+   const i=(d[0]&&typeof d[0]==='object')?await pdf.getPageIndex(d[0]):d[0];
+   (at[i]=at[i]||[]).push(String(o.title).replace(/\s+/g,' ').trim());
+  }catch(e){}
+ }
+ return Object.keys(at).length>=2?at:null;
+}
+async function pdfToText(pdf,OPS,mk,onPage,wantImg,outline){
+ const N=pdf.numPages,P=[];let chars=0;
+ for(let n=1;n<=N;n++){
+  const page=await pdf.getPage(n);
+  const tc=await page.getTextContent();
+  const lines=pdfToLines(tc.items.filter(i=>typeof i.str==='string'&&i.transform).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],h:Math.hypot(i.transform[2],i.transform[3])||10,w:i.width||0})));
+  chars+=lines.reduce((a,l)=>a+l.t.length,0);
+  let imgs=[];
+  if(wantImg){try{imgs=await pdfImages(page,OPS,mk)}catch(e){imgs=[]}}
+  P.push({lines,imgs});
+  if(onPage)onPage(n,N);
+ }
+ if(chars<40)throw new Error('У PDF немає текстового шару (схоже на скан). Спершу розпізнайте текст (OCR) у програмі на кшталт Adobe Acrobat, ABBYY FineReader або OCRmyPDF, а потім завантажте розпізнаний PDF.');
+ const edge=pg=>pg.lines.slice(0,2).concat(pg.lines.slice(-2));
+ const nk=t=>t.toLowerCase().replace(/\d+/g,'#');
+ const cnt={};
+ P.forEach(pg=>{new Set(edge(pg).map(l=>nk(l.t))).forEach(k=>cnt[k]=(cnt[k]||0)+1)});
+ const thr=Math.max(3,Math.ceil(N*.3));
+ P.forEach(pg=>{const e=new Set(edge(pg));pg.lines=pg.lines.filter(l=>!(e.has(l)&&(cnt[nk(l.t)]>=thr||/^\d{1,4}$/.test(l.t))))});
+ const hist={};
+ P.forEach(pg=>pg.lines.forEach(l=>{const k=Math.round(l.h);hist[k]=(hist[k]||0)+l.t.length}));
+ const bodyH=+Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0]||10;
+ const nrm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const out=[];let cur='',prev=null,lastBig=false;
+ const flush=()=>{const t=cur.trim();if(t)out.push(t);cur=''};
+ P.forEach((pg,pi)=>{
+  const heads=(outline&&outline[pi])||[];
+  heads.forEach(t=>{flush();out.push('# '+t.slice(0,85));prev=null;lastBig=false});
+  const ys=[];for(let i=1;i<pg.lines.length;i++){const g=pg.lines[i-1].y-pg.lines[i].y;if(g>0)ys.push(g)}
+  ys.sort((a,b)=>a-b);const med=ys.length?ys[ys.length>>1]:12;
+  const mg=pg.lines.length?Math.min(...pg.lines.map(l=>l.x)):0;
+  const mw=pg.lines.length?Math.max(...pg.lines.map(l=>l.w)):0;
+  let seq=pg.lines.map(l=>({l,y:l.y})).concat(pg.imgs.map(m=>({id:m.id,y:m.y})));
+  seq.sort((a,b)=>b.y-a.y);
+  if(heads.length){
+   const hn=nrm(heads.join(' '));let k=0;
+   while(k<3&&seq[k]&&seq[k].l&&nrm(seq[k].l.t).length>=3&&hn.includes(nrm(seq[k].l.t)))k++;
+   seq=seq.slice(k);
+  }
+  for(const e of seq){
+   if(!e.l){flush();out.push('[[IMG:'+e.id+']]');prev=null;lastBig=false;continue}
+   const l=e.l;
+   if(!outline&&l.h>=bodyH*1.4&&l.t.length>2&&l.t.length<90){
+    if(lastBig)out[out.length-1]+=' '+l.t;else{flush();out.push('# '+l.t)}
+    lastBig=true;prev=null;continue;
+   }
+   lastBig=false;
+   let nw=!cur;
+   if(prev){
+    if(prev.pg===pi&&prev.y-l.y>med*1.45)nw=true;
+    if(l.x-mg>l.h*.9)nw=true;
+    if(/[.!?…»"”]$/.test(prev.t)&&prev.w<mw*.8)nw=true;
+   }
+   if(nw)flush();
+   cur=(cur&&/[-‐‑]$/.test(cur)&&/^\p{Ll}/u.test(l.t))?cur.slice(0,-1)+l.t:(cur?cur+' ':'')+l.t;
+   prev={y:l.y,t:l.t,w:l.w,pg:pi};
+  }
+ });
+ flush();
+ return out.join('\n\n');
+}
+
+async function mkPdfImage(page,a,fn,OPS){
+ try{
+  let o=null;
+  if(fn===OPS.paintInlineImageXObject)o=a[0];
+  else o=await Promise.race([new Promise(r=>{try{page.objs.get(a[0],r)}catch(e){r(null)}}),new Promise(r=>setTimeout(()=>r(null),8000))]);
+  if(!o)return null;
+  const w=o.width,h=o.height;
+  if(!w||!h||w<80||h<80)return null;
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');
+  if(o.bitmap)tx.drawImage(o.bitmap,0,0);
+  else if(o.data){
+   const d=o.data,im=tx.createImageData(w,h),q=im.data;
+   if(o.kind===2||(!o.kind&&d.length===w*h*3)){for(let i=0,j=0;i<w*h;i++,j+=3){q[i*4]=d[j];q[i*4+1]=d[j+1];q[i*4+2]=d[j+2];q[i*4+3]=255}}
+   else if(o.kind===1){const rb=(w+7)>>3;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=((d[y*rb+(x>>3)]>>(7-(x&7)))&1)?255:0,k=(y*w+x)*4;q[k]=q[k+1]=q[k+2]=v;q[k+3]=255}}
+   else q.set(d.length===q.length?d:d.subarray(0,q.length));
+   tx.putImageData(im,0,0);
+  }else return null;
+  const sc=Math.min(1,2000/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+  const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.drawImage(t,0,0,c.width,c.height);
+  const sm=document.createElement('canvas');sm.width=sm.height=8;sm.getContext('2d').drawImage(c,0,0,8,8);
+  const key=w+'x'+h+':'+Array.from(sm.getContext('2d').getImageData(0,0,8,8).data).filter((v,i)=>i%4<3).map(v=>v>>5).join('');
+  if(pdfSeen.has(key))return null;pdfSeen.add(key);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+  return blob?addImage(new Uint8Array(await blob.arrayBuffer()),'image/jpeg'):null;
+ }catch(e){return null}
+}
+async function fromPdf(f){
+ const L=self.pdfjsLib||self['pdfjs-dist/build/pdf'];
+ if(!L)throw new Error('Не вдалося завантажити модуль читання PDF (папка vendor поруч із index.html).');
+ L.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+ const pdf=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+ const ol=await pdfOutline(pdf);
+ return await pdfToText(pdf,L.OPS,(pg,a,fn)=>mkPdfImage(pg,a,fn,L.OPS),(n,N)=>stat(`Читаю PDF: сторінка ${n} із ${N}…`),$('pimg').checked,ol);
+}
+const stat=t=>{$('m0').className='msg';$('m1').className='msg';$('m0').textContent=t;$('m1').textContent=t};
+async function loadBook(f){
+ resetImgs();
+ const ext=f.name.split('.').pop().toLowerCase();
+ book.name=f.name.replace(/\.[^.]+$/,'');
+ if(ext==='pdf')return await fromPdf(f);
+ const src=await read(f);
+ if(ext==='fb2'){const r=fromFb2(src);if(r.title)book.name=r.title;return r.text}
+ if(ext==='html'||ext==='htm')return fromHtml(src);
+ return src;
 }
 
 function split(){
@@ -246,13 +441,11 @@ function show(note){
 
 $('f1').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
- let src=await read(f);const ext=f.name.split('.').pop().toLowerCase();
- book.name=f.name.replace(/\.[^.]+$/,'');
- if(ext==='fb2'){const r=fromFb2(src);src=r.text;if(r.title)book.name=r.title}
- else if(ext==='html'||ext==='htm')src=fromHtml(src);
- book.text=src;
+ let src;
+ try{stat('Читаю файл…');src=await loadBook(f)}catch(err){$('m1').textContent=err.message;$('m1').className='msg err';return}
  if(!src.trim()){$('m1').textContent='Файл порожній або нечитабельний.';$('m1').className='msg err';return}
- split();
+ book.text=src;split();
+ const ni=Object.keys(IMGS).length;if(ni)$('m1').textContent+=` Ілюстрацій: ${ni}.`;
 };
 $('re').onclick=split;
 
@@ -291,6 +484,7 @@ $('dl').onclick=()=>{
   name:`${pad(i+1)}_${slug(c.title)}.${ext}`,
   data:enc.encode((ext==='md'?'# ':'')+c.title+'\n\n'+c.text+'\n')
  }));
+ Object.entries(IMGS).forEach(([id,im])=>files.push({name:`images/img${id}.${im.ext}`,data:im.bytes}));
  save(zip(files),slug(book.name)+'_розділи.zip');
 };
 
@@ -298,7 +492,10 @@ $('dl').onclick=()=>{
 const nat=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true});
 $('f2').onchange=async e=>{
  parts=[];
- for(const f of e.target.files)parts.push({name:f.name,text:(await read(f)).replace(/\r\n?/g,'\n').trim()});
+ for(const f of e.target.files){
+  if(f.type.startsWith('image/')){const m=f.name.match(/(\d+)/);if(m){const mime=f.type==='image/jpg'?'image/jpeg':f.type;IMGS[+m[1]]={bytes:new Uint8Array(await f.arrayBuffer()),mime,ext:extOf(mime)}}continue}
+  parts.push({name:f.name,text:(await read(f)).replace(/\r\n?/g,'\n').trim()});
+ }
  parts.sort(nat);
  const l=$('list2');l.hidden=!parts.length;l.innerHTML='';
  parts.forEach((p,i)=>{
@@ -306,7 +503,7 @@ $('f2').onchange=async e=>{
   li.innerHTML=`<span class="n">${i+1}</span><span class="t">${esc(p.name)}</span><span class="w">${words(p.text)} сл.</span>`;
   l.appendChild(li);
  });
- $('m2').textContent=parts.length?`Вибрано файлів: ${parts.length}, разом ${words(parts.map(p=>p.text).join(' '))} слів. Перевірте порядок у списку.`:'Файли не вибрано.';
+ $('m2').textContent=parts.length?`Вибрано файлів: ${parts.length}, разом ${words(parts.map(p=>p.text).join(' '))} слів. Перевірте порядок у списку.${Object.keys(IMGS).length?` Ілюстрацій: ${Object.keys(IMGS).length}.`:''}`:'Файли не вибрано.';
  document.querySelectorAll('.fmts .btn').forEach(b=>b.disabled=!parts.length);
 };
 // обкладинка
@@ -330,7 +527,7 @@ function chaptersOf(){
   let bl=p.text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   if(bl.length<=2&&p.text.split('\n').length>5)bl=p.text.split('\n').map(x=>x.trim()).filter(Boolean);
   let title='Розділ '+(i+1);
-  if(bl.length&&bl[0].length<120&&!bl[0].includes('\n'))title=bl.shift().replace(/^#+\s*/,'');
+  if(bl.length&&bl[0].length<120&&!bl[0].includes('\n')&&!PH.test(bl[0]))title=bl.shift().replace(/^#+\s*/,'');
   return {title,paras:bl};
  });
 }
@@ -338,24 +535,24 @@ function chaptersOf(){
 function buildTxt(){
  const {t,a}=meta(),sep=$('sep').value==='line'?'\n\n———\n\n':'\n\n\n';
  const head=($('bt').value.trim()?t+'\n':'')+(a?a+'\n':'');
- return new Blob([(head?head+'\n\n':'')+parts.map(p=>p.text).join(sep)+'\n'],{type:'text/plain;charset=utf-8'});
+ return new Blob([(head?head+'\n\n':'')+parts.map(p=>p.text.replace(/^\[\[IMG:\d+\]\][ \t]*$/gm,'').replace(/\n{3,}/g,'\n\n')).join(sep)+'\n'],{type:'text/plain;charset=utf-8'});
 }
 
 function htmlDoc(){
  const {t,a}=meta(),cs=chaptersOf();
- const body=cs.map(c=>`<section><h2>${esc(c.title)}</h2>${c.paras.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}</section>`).join('\n');
+ const body=cs.map(c=>`<section><h2>${esc(c.title)}</h2>${c.paras.map(x=>{const m=x.match(PH);if(m){const u=imgUri(m[1]);return u?`<figure><img src="${u}" alt=""></figure>`:''}return `<p>${esc(x).replace(/\n/g,'<br>')}</p>`}).join('')}</section>`).join('\n');
  const top=cover?`<div class="cover"><img src="${cover.uri}" alt="Обкладинка"></div>`:'';
- return `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title><style>body{max-width:40em;margin:2em auto;padding:0 1em;font:1.1em/1.6 Georgia,serif}h1,.au{text-align:center}.au{color:#555}h2{margin-top:2.5em}p{text-align:justify;margin:0 0 .7em}.cover{text-align:center}.cover img{max-width:100%;max-height:92vh}@media print{.cover{break-after:page}.cover img{max-height:250mm}section{break-before:page}section h2{margin-top:0}}@page{margin:20mm}</style></head><body>${top}<h1>${esc(t)}</h1>${a?`<p class="au">${esc(a)}</p>`:''}${body}</body></html>`;
+ return `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title><style>body{max-width:40em;margin:2em auto;padding:0 1em;font:1.1em/1.6 Georgia,serif}h1,.au{text-align:center}.au{color:#555}h2{margin-top:2.5em}p{text-align:justify;margin:0 0 .7em}.cover,figure{text-align:center}figure{margin:1.2em 0;break-inside:avoid}figure img{max-width:100%;height:auto}.cover img{max-width:100%;max-height:92vh}@media print{.cover{break-after:page}.cover img{max-height:250mm}section{break-before:page}section h2{margin-top:0}}@page{margin:20mm}</style></head><body>${top}<h1>${esc(t)}</h1>${a?`<p class="au">${esc(a)}</p>`:''}${body}</body></html>`;
 }
 
 const XH=(t,b)=>`<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="uk" xml:lang="uk"><head><meta charset="utf-8"/><title>${esc(t)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body>${b}</body></html>`;
 function buildEpub(){
- const {t,a}=meta(),cs=chaptersOf(),enc=new TextEncoder(),F=[],items=[],spine=[];
+ const {t,a}=meta(),cs=chaptersOf(),enc=new TextEncoder(),F=[],items=[],spine=[],used=new Set();
  const add=(n,x)=>F.push({name:n,data:typeof x==='string'?enc.encode(x):x});
  const id='urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():Date.now());
  add('mimetype','application/epub+zip');
  add('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
- add('OEBPS/style.css','body{font-family:serif;line-height:1.5}h1,h2{text-align:center;margin:1.5em 0}p{margin:0 0 .6em;text-indent:1.2em;text-align:justify}img.cv{max-width:100%;height:auto}');
+ add('OEBPS/style.css','body{font-family:serif;line-height:1.5}h1,h2{text-align:center;margin:1.5em 0}p{margin:0 0 .6em;text-indent:1.2em;text-align:justify}img.cv,.fig img{max-width:100%;height:auto}.fig{text-align:center;margin:1em 0;text-indent:0}');
  if(cover){
   add('OEBPS/cover.'+cover.ext,cover.bytes);
   add('OEBPS/cover.xhtml',XH(t,`<div style="text-align:center"><img class="cv" src="cover.${cover.ext}" alt="Обкладинка"/></div>`));
@@ -364,20 +561,22 @@ function buildEpub(){
  }
  cs.forEach((c,i)=>{
   const n=`ch${pad(i+1)}.xhtml`;
-  add('OEBPS/'+n,XH(c.title,`<h2>${esc(c.title)}</h2>`+c.paras.map(x=>`<p>${esc(x)}</p>`).join('')));
+  add('OEBPS/'+n,XH(c.title,`<h2>${esc(c.title)}</h2>`+c.paras.map(x=>{const m=x.match(PH);if(m){const im=IMGS[m[1]];if(!im)return '';used.add(+m[1]);return `<div class="fig"><img src="img/img${m[1]}.${im.ext}" alt=""/></div>`}return `<p>${esc(x)}</p>`}).join('')));
   items.push(`<item id="c${i}" href="${n}" media-type="application/xhtml+xml"/>`);spine.push(`<itemref idref="c${i}"/>`);
  });
+ used.forEach(id=>{const im=IMGS[id];add(`OEBPS/img/img${id}.${im.ext}`,im.bytes);items.push(`<item id="img${id}" href="img/img${id}.${im.ext}" media-type="${im.mime}"/>`)});
  add('OEBPS/nav.xhtml',XH('Зміст','<nav epub:type="toc" id="toc"><h1>Зміст</h1><ol style="list-style:none">'+cs.map((c,i)=>`<li><a href="ch${pad(i+1)}.xhtml">${esc(c.title)}</a></li>`).join('')+'</ol></nav>'));
  add('OEBPS/content.opf',`<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${esc(t)}</dc:title><dc:language>uk</dc:language>${a?`<dc:creator>${esc(a)}</dc:creator>`:''}<meta property="dcterms:modified">${new Date().toISOString().slice(0,19)}Z</meta></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="style.css" media-type="text/css"/>${items.join('')}</manifest><spine>${spine.join('')}</spine></package>`);
  return new Blob([zip(F)],{type:'application/epub+zip'});
 }
 
 function buildFb2(){
+ const usedF=new Set();
  const {t,a}=meta(),cs=chaptersOf(),w=a.split(/\s+/).filter(Boolean);
  const au=w.length>1?`<first-name>${esc(w.slice(0,-1).join(' '))}</first-name><last-name>${esc(w[w.length-1])}</last-name>`:`<nickname>${esc(a||'Невідомий автор')}</nickname>`;
  const cid='cover.'+(cover?cover.ext:'jpg');
  const x=`<?xml version="1.0" encoding="utf-8"?>
-<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink"><description><title-info><genre>prose</genre><author>${au}</author><book-title>${esc(t)}</book-title>${cover?`<coverpage><image l:href="#${cid}"/></coverpage>`:''}<lang>uk</lang></title-info><document-info><author><nickname>book-splitter</nickname></author><date>${new Date().toISOString().slice(0,10)}</date><id>${crypto.randomUUID?crypto.randomUUID():Date.now()}</id><version>1.0</version></document-info></description><body><title><p>${esc(t)}</p></title>${cs.map(c=>`<section><title><p>${esc(c.title)}</p></title>${c.paras.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</body>${cover?`<binary id="${cid}" content-type="${cover.mime}">${cover.b64}</binary>`:''}</FictionBook>`;
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink"><description><title-info><genre>prose</genre><author>${au}</author><book-title>${esc(t)}</book-title>${cover?`<coverpage><image l:href="#${cid}"/></coverpage>`:''}<lang>uk</lang></title-info><document-info><author><nickname>book-splitter</nickname></author><date>${new Date().toISOString().slice(0,10)}</date><id>${crypto.randomUUID?crypto.randomUUID():Date.now()}</id><version>1.0</version></document-info></description><body><title><p>${esc(t)}</p></title>${cs.map(c=>`<section><title><p>${esc(c.title)}</p></title>${c.paras.map(p=>{const m=p.match(PH);if(m){const im=IMGS[m[1]];if(!im||!/^image\/(jpeg|png)$/.test(im.mime))return '';usedF.add(+m[1]);return `<image l:href="#img${m[1]}.${im.ext}"/>`}return `<p>${esc(p)}</p>`}).join('')}</section>`).join('')}</body>${[...usedF].map(id=>`<binary id="img${id}.${IMGS[id].ext}" content-type="${IMGS[id].mime}">${imgB64(IMGS[id])}</binary>`).join('')}${cover?`<binary id="${cid}" content-type="${cover.mime}">${cover.b64}</binary>`:''}</FictionBook>`;
  return new Blob([x],{type:'application/x-fictionbook+xml'});
 }
 
@@ -440,10 +639,10 @@ function mkPieces(){
   let bl=(c.title+'\n\n'+c.text).split(/\n\s*\n/).map(x=>x.trim().replace(/\s*\n\s*/g,' ')).filter(Boolean);
   if(bl.length<=2&&c.text.split('\n').length>5)bl=[c.title].concat(c.text.split('\n').map(x=>x.trim()).filter(Boolean));
   const u=bl.flatMap(b=>sub(b,g?5000:1500));
-  if(!g){u.forEach((b,j)=>T.pieces.push({ch:i,idx:j,src:b,out:/\p{L}/u.test(b)?null:b}));return}
+  if(!g){u.forEach((b,j)=>T.pieces.push({ch:i,idx:j,src:b,out:(PH.test(b)||!/\p{L}/u.test(b))?b:null}));return}
   let buf=[],n=0,j=0;
   const fl=()=>{if(buf.length){T.pieces.push({ch:i,idx:j++,src:buf.join('\n\n'),out:null});buf=[];n=0}};
-  for(const b of u){const w=words(b);if(n+w>800&&buf.length)fl();buf.push(b);n+=w}
+  for(const b of u){if(PH.test(b)){fl();T.pieces.push({ch:i,idx:j++,src:b,out:b});continue}const w=words(b);if(n+w>800&&buf.length)fl();buf.push(b);n+=w}
   fl();
  });
 }
@@ -469,12 +668,11 @@ $('eng').onchange=tog;$('st').onchange=()=>{if(chapters.length&&!T.running)resto
 $('rst').onclick=async()=>{await kv('del','prog');restore()};
 $('f0').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
- let src=await read(f);const ext=f.name.split('.').pop().toLowerCase();
- book.name=f.name.replace(/\.[^.]+$/,'');
- if(ext==='fb2'){const r=fromFb2(src);src=r.text;if(r.title)book.name=r.title}
- else if(ext==='html'||ext==='htm')src=fromHtml(src);
+ let src;
+ try{stat('Читаю файл…');src=await loadBook(f)}catch(err){$('m0').textContent=err.message;$('m0').className='msg err';return}
  if(!src.trim()){$('m0').textContent='Файл порожній або нечитабельний.';$('m0').className='msg err';return}
- book.text=src;split();restore();
+ book.text=src;split();await restore();
+ const ni=Object.keys(IMGS).length;if(ni)$('m0').textContent+=` Ілюстрацій: ${ni}.`;
 };
 function paint(){
  const tot=chapters.map(()=>0),dn=tot.slice(),bad=tot.slice();
@@ -594,7 +792,7 @@ async function run(){
    $('m0').textContent=`Перекладаю… фрагмент ${i+1} з ${T.pieces.length}`;
    try{
     if(g){
-     const pv=T.pieces[i-1],ctx=pv&&pv.out?pv.out.slice(-700):'';
+     let ctx='';for(let k=i-1;k>=Math.max(0,i-3);k--){const q=T.pieces[k];if(q.out&&!PH.test(q.out)){ctx=q.out.slice(-700);break}}
      p.out=(await gem(sysG(),(ctx?'[Кінець попереднього уривка в перекладі — лише для узгодження стилю й імен, НЕ перекладай і не повторюй]\n'+ctx+'\n\n[Уривок для перекладу]\n':'')+p.src)).trim();
     }else p.out=(await T.tr.translate(p.src)).trim();
     p.fail=null;
@@ -620,6 +818,7 @@ async function run(){
   $('go').textContent='Продовжити переклад';$('rst').hidden=false;
  }
 }
+if(!HAS&&self.chrome&&self.chrome.webview){$('eng').value='gemini';tog()}
 $('go').onclick=run;
 $('stop').onclick=()=>{T.stop=true};
 
