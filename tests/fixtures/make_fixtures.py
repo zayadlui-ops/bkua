@@ -84,3 +84,41 @@ try:
     c = canvas.Canvas('scan.pdf', pagesize=A5); c.drawImage('picture.png', 40, 100, width=300, height=200); c.showPage(); c.save()
 except ImportError:
     print('reportlab не встановлено: PDF-файли не створено')
+
+# ---- комікс: сторінка з бульбашками, мок-відповідь Gemini, CBZ ----
+import json, zipfile
+from PIL import ImageFont
+def comic_page():
+    W, H = 700, 1000
+    im = Image.new('RGB', (W, H), (250, 250, 245)); d = ImageDraw.Draw(im)
+    d.rectangle((20, 20, 680, 480), outline=(0, 0, 0), width=4, fill=(150, 190, 235))
+    d.rectangle((20, 500, 680, 980), outline=(0, 0, 0), width=4, fill=(235, 200, 150))
+    d.ellipse((60, 60, 360, 230), fill='white', outline='black', width=3)
+    d.ellipse((380, 300, 660, 450), fill='white', outline='black', width=3)
+    d.rectangle((40, 520, 400, 600), fill=(255, 245, 190), outline='black', width=3)
+    try:
+        f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
+    except OSError:
+        f = ImageFont.load_default()
+    boxes = []
+    for (cx, cy), txt, kind in [((210, 145), "I told you\nnot to open\nthat door!", 'bubble'), ((520, 375), "Too late.\nIt's already\nopen...", 'bubble'), ((220, 560), "Meanwhile, in the castle", 'caption')]:
+        bb = d.multiline_textbbox((cx, cy), txt, font=f, anchor='mm', align='center')
+        d.multiline_text((cx, cy), txt, font=f, fill='black', anchor='mm', align='center')
+        boxes.append((bb, txt, kind))
+    d.text((480, 800), "BOOM", font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 90) if f else None, fill=(200, 30, 30))
+    uk = ["Я ж казав тобі не відчиняти ті двері, невже було так важко послухатися!", "Запізно. Вони вже відчинені…", "Тим часом у замку"]
+    blocks = []
+    for (bb, txt, kind), u in zip(boxes, uk):
+        blocks.append({"box_2d": [round(bb[1] / H * 1000), round(bb[0] / W * 1000), round(bb[3] / H * 1000), round(bb[2] / W * 1000)], "text": txt.replace('\n', ' '), "uk": u, "kind": kind})
+    blocks.append({"box_2d": [790, 680, 900, 960], "text": "BOOM", "uk": "БУМ", "kind": "sfx"})
+    im.save('comic_page.png')
+    json.dump(blocks, open('comic_blocks.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return im
+comic_page()
+png = open('comic_page.png', 'rb').read()
+z = zipfile.ZipFile('sample.cbz', 'w')
+for n in ['page10.png', 'page2.png', 'page1.png']:
+    z.writestr('pages/' + n, png, zipfile.ZIP_STORED)
+z.writestr('__MACOSX/pages/._page1.png', b'junk', zipfile.ZIP_STORED)
+z.writestr('notes.txt', 'не зображення', zipfile.ZIP_DEFLATED)
+z.close()

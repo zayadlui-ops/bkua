@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Прототип: переклад коміксів і манги українською через Google Gemini. Лише для власних творів і творів у відкритому доступі.">
+<meta name="theme-color" content="#06142e">
+<link rel="icon" type="image/svg+xml" href="assets/logo-book.svg">
+<title>Комікси українською (прототип) — Книги українською</title>
+<style>
+@font-face{font-family:'Pangolin';src:url(vendor/fonts/pangolin-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:'Pangolin';src:url(vendor/fonts/pangolin-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
+@font-face{font-family:'Neucha';src:url(vendor/fonts/neucha-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:'Neucha';src:url(vendor/fonts/neucha-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
+:root{--bg:#06142e;--surface:#0b1d3b;--surface2:#13294b;--blue-glow:#39a8ff;--gold:#ffc400;--text:#f5f8ff;--muted:#a9b9d2;--border:rgba(157,190,240,.22);--success:#19c995;--danger:#ff8a98;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 78% 6%,#10366c 0,transparent 38%),var(--bg);background-attachment:fixed;font:16px/1.55 Inter,Manrope,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.shell{max-width:1240px;margin:0 auto;padding:20px 20px 44px}
+header.top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+header.top img{width:56px;height:47px}
+.brand{display:flex;flex-direction:column;line-height:1.2;color:inherit;text-decoration:none}
+.brand strong{font-size:22px;letter-spacing:-.02em}
+.brand span{color:var(--muted);font-size:13px}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 10px;color:var(--muted);text-decoration:none;font-size:14px}
+.nav a:hover{color:var(--text)}
+h1{margin:22px 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.03em}
+.badge{display:inline-block;margin-left:8px;padding:2px 10px;border:1px solid #ffc40088;border-radius:20px;color:var(--gold);font-size:13px;font-weight:700;vertical-align:middle;letter-spacing:0}
+.note{margin:12px 0;padding:12px 14px;border:1px solid #ffc40066;border-radius:14px;background:#ffc4000d;color:#e6ecf8;font-size:14px}
+.card{margin:14px 0;padding:18px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(145deg,rgba(23,48,83,.9),rgba(10,25,51,.95))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+label,.btn,input,select,textarea,button{font:inherit;font-size:15px}
+label{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid label{display:flex;flex-direction:column;gap:4px}
+input[type=text],input[type=password],select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:#06152b;color:var(--text)}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);vertical-align:-3px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border:1px solid transparent;border-radius:26px;background:linear-gradient(90deg,#1684ff,#0957d5);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:transparent;border-color:var(--border);color:#cfe0ff}
+.btn.sun{background:var(--gold);color:#101b2b;font-weight:800}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:130px;padding:18px;border:1px dashed #7896c1;border-radius:18px;background:#06152b55;text-align:center;cursor:pointer;color:var(--text)}
+.drop small{color:var(--muted)}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--gold);background:#ffc40012}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.msg{margin:8px 0;color:var(--muted);font-size:14px}
+.err{color:var(--danger)}
+.ok{color:var(--success)}
+.ws{display:grid;grid-template-columns:170px minmax(0,1fr) 310px;gap:14px;align-items:start}
+#thumbs{list-style:none;margin:0;padding:0;max-height:78vh;overflow:auto;border:1px solid var(--border);border-radius:14px}
+#thumbs li{display:flex;gap:8px;align-items:center;min-height:40px;padding:6px 10px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+#thumbs li:last-child{border:0}
+#thumbs li.cur{background:#1677f833}
+#thumbs .s{margin-left:auto;font-size:12px;color:var(--muted)}
+#thumbs .s.done{color:var(--success)}
+#thumbs .s.err{color:var(--danger)}
+#stage{border:1px solid var(--border);border-radius:14px;background:#02091a;padding:10px;display:flex;justify-content:center;max-height:82vh;overflow:auto}
+#wrap{position:relative;width:100%;max-width:760px;line-height:0}
+#cv{width:100%;height:auto;display:block;background:#fff}
+#ov{position:absolute;inset:0}
+.box{position:absolute;border:2px solid #39a8ffcc;background:#39a8ff1c;cursor:move;touch-action:none}
+.box.sel{border-color:var(--gold);background:#ffc40026}
+.box.off{border-style:dashed;opacity:.8}
+.box b{position:absolute;left:-2px;top:-20px;min-width:20px;padding:0 5px;border-radius:6px;background:#39a8ff;color:#06142e;font:700 12px/18px system-ui;text-align:center}
+.box.sel b{background:var(--gold)}
+.hd{position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;border-radius:4px;background:var(--gold);cursor:nwse-resize;touch-action:none}
+#ed{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface)}
+#ed h3{margin:0 0 8px;font-size:16px}
+#bl{list-style:none;margin:8px 0;padding:0;max-height:150px;overflow:auto}
+#bl li{display:flex;gap:6px;padding:5px 8px;border-radius:8px;font-size:13px;cursor:pointer}
+#bl li.sel{background:#ffc40022}
+#bl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orig{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:#06152b;color:var(--muted);font-size:13px;max-height:90px;overflow:auto;white-space:pre-wrap}
+@media(max-width:1000px){.ws{grid-template-columns:1fr}#thumbs{max-height:140px;display:flex;overflow-x:auto;overflow-y:hidden}#thumbs li{border-bottom:0;border-right:1px solid var(--border);white-space:nowrap}.btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+<img src="assets/logo-book.svg" alt="">
+<a class="brand" href="./"><strong>Книги українською</strong><span>Інтелектуальний переклад книг</span></a>
+<nav class="nav"><a href="./">← Книги</a><a href="about.html">Про проєкт</a></nav>
+</header>
+<main>
+<h1>Комікси українською<span class="badge">прототип</span></h1>
+<p class="msg" style="font-size:16px;color:#d4dfef">Завантажте CBZ або сторінки коміксу — Gemini знайде текст у бульбашках і запропонує український переклад, а сайт вставить його на сторінку. Кожен блок можна виправити, пересунути чи змінити розмір.</p>
+<div class="note"><b>Авторське право.</b> Користуйтеся лише з власними творами, творами у відкритому доступі (суспільне надбання, Creative Commons) або з дозволу правовласника. Сторінки надсилаються в Google Gemini API від імені вашого ключа. Це прототип: прогрес не зберігається автоматично, тому періодично натискайте «Зберегти правки» і «Завантажити CBZ».</div>
+
+<section class="card" id="setup" aria-label="Налаштування">
+<div class="grid">
+<label>Ключ Gemini API (aistudio.google.com/apikey)<input type="password" id="gk" autocomplete="off" placeholder="AIza…"></label>
+<label>Модель<select id="gm" disabled><option>— спершу перевірте ключ —</option></select></label>
+<label>Напрям читання<select id="dir"><option value="ltr">зліва направо (комікси)</option><option value="rtl">справа наліво (манга)</option></select></label>
+<label>Шрифт перекладу<select id="font"><option value="Pangolin">Pangolin (дружній)</option><option value="Neucha">Neucha (рукописний)</option><option value="sys">Системний без засічок</option></select></label>
+</div>
+<div class="row"><button class="btn alt" id="gchk" type="button">Перевірити ключ і завантажити моделі</button><label><input type="checkbox" id="grem"> Запам’ятати ключ на цьому комп’ютері</label></div>
+<label style="display:block">Імена героїв і терміни (необов’язково, по одному в рядок: оригінал = переклад)
+<textarea id="ctx" placeholder="Naruto = Наруто&#10;Hokage = Хокаге"></textarea></label>
+<label class="drop" id="dz" style="margin-top:12px"><strong>Перетягніть CBZ або зображення сторінок, або натисніть для вибору</strong><small>CBZ (ZIP), JPG, PNG, WebP. CBR (RAR) у браузері відкрити не можна — перепакуйте в CBZ.</small>
+<input type="file" id="f" multiple accept=".cbz,.zip,.cbr,.rar,image/*"></label>
+<div class="msg" id="st" role="status" aria-live="polite">Файл ще не вибрано.</div>
+</section>
+
+<section id="work" hidden aria-label="Робоча область">
+<div class="card">
+<div class="row">
+<button class="btn sun" id="tr1" type="button">Перекласти цю сторінку</button>
+<button class="btn" id="trall" type="button">Перекласти всі сторінки</button>
+<button class="btn alt" id="stop" type="button" hidden>Зупинити</button>
+<button class="btn alt" id="orig" type="button">Показати оригінал</button>
+<button class="btn alt" id="jpg" type="button">Ця сторінка (JPG)</button>
+<button class="btn alt" id="cbz" type="button">Завантажити CBZ</button>
+<button class="btn alt" id="sv" type="button">Зберегти правки</button>
+<label class="btn alt" style="cursor:pointer">Відкрити правки<input type="file" id="ld" accept=".json,application/json" hidden></label>
+</div>
+<div class="grid" style="margin-top:6px">
+<label>Запас навколо тексту: <span id="padv">12</span>%<input type="range" id="pad" min="0" max="40" value="12"></label>
+<label class="row" style="margin:0"><input type="checkbox" id="exp" checked> Розширити текст на всю бульбашку</label>
+</div>
+</div>
+<div class="ws">
+<ol id="thumbs" aria-label="Сторінки"></ol>
+<div id="stage"><div id="wrap"><canvas id="cv" width="10" height="10"></canvas><div id="ov"></div></div></div>
+<aside id="ed" aria-label="Редактор блоку">
+<h3>Блоки сторінки</h3>
+<ol id="bl"></ol>
+<div class="row"><button class="btn alt sm" id="add" type="button">+ Додати блок</button><button class="btn alt sm" id="del" type="button" disabled>Видалити</button></div>
+<div id="edf" hidden>
+<div class="msg" style="margin:4px 0 0">Оригінал</div><div class="orig" id="eo"></div>
+<label>Український переклад<textarea id="eu"></textarea></label>
+<label class="row" style="margin:8px 0"><input type="checkbox" id="eon"> Стерти оригінал і вставити переклад</label>
+<label>Розмір тексту: <span id="esv">100</span>%<input type="range" id="es" min="50" max="160" value="100"></label>
+<div class="msg">Переміщуйте рамку мишею, жовтий куточок змінює розмір.</div>
+</div>
+</aside>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const GAPI='https://generativelanguage.googleapis.com/v1beta/';
+const SAFE=['HARASSMENT','HATE_SPEECH','SEXUALLY_EXPLICIT','DANGEROUS_CONTENT'].map(c=>({category:'HARM_CATEGORY_'+c,threshold:'BLOCK_ONLY_HIGH'}));
+const imgExt=/\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+let pages=[],cur=-1,stop=false,busy=false,showOrig=false,sel=-1,tok=0,raf=0;
+
+/* ---------- ZIP (читання й запис) ---------- */
+async function zipEntries(buf){
+ const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+ let e=buf.length-22;
+ while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw new Error('Файл не є ZIP/CBZ-архівом.');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+ const td=new TextDecoder('utf-8'),out={};
+ for(let i=0;i<n;i++){
+  if(dv.getUint32(p,true)!==0x02014b50)break;
+  const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  out[td.decode(buf.subarray(p+46,p+46+nl))]={m,cs,lo};
+  p+=46+nl+el+cl;
+ }
+ return out;
+}
+async function zipRead(buf,ent){
+ const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+ const nl=dv.getUint16(ent.lo+26,true),el=dv.getUint16(ent.lo+28,true),st=ent.lo+30+nl+el;
+ const raw=buf.subarray(st,st+ent.cs);
+ if(ent.m===0)return raw;
+ if(ent.m!==8)throw new Error('Непідтримуваний спосіб стиснення в архіві.');
+ const rs=new ReadableStream({start(c){c.enqueue(raw);c.close()}}).pipeThrough(new DecompressionStream('deflate-raw'));
+ return new Uint8Array(await new Response(rs).arrayBuffer());
+}
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return ~c>>>0};
+function zip(files){
+ const enc=new TextEncoder(),chunks=[],cen=[];let off=0;
+ for(const f of files){
+  const nm=enc.encode(f.name),cr=crc(f.data),sz=f.data.length;
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+  h.setUint16(12,0x21,true);h.setUint32(14,cr,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+  chunks.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+  c.setUint16(14,0x21,true);c.setUint32(16,cr,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,nm);
+  off+=30+nm.length+sz;
+ }
+ const cs=cen.reduce((a,b)=>a+b.byteLength,0);
+ const e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...chunks,...cen,e.buffer],{type:'application/zip'});
+}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ---------- чисті функції (їх перевіряють тести) ---------- */
+function parseBlocks(raw){
+ let t=String(raw||'').replace(/```(?:json)?/gi,'').trim();
+ const a=t.indexOf('['),b=t.lastIndexOf(']');
+ let v=null;
+ if(a>=0&&b>a){try{v=JSON.parse(t.slice(a,b+1))}catch(e){}}
+ if(!v){const c=t.indexOf('{'),d=t.lastIndexOf('}');if(c>=0&&d>c){try{const o=JSON.parse(t.slice(c,d+1));v=o.blocks||o.texts||o.items||null}catch(e){}}}
+ if(!Array.isArray(v))throw new Error('Gemini повернув відповідь у незрозумілому форматі. Спробуйте ще раз.');
+ return v.map(normBlock).filter(Boolean);
+}
+function normBlock(o){
+ if(!o||typeof o!=='object')return null;
+ const bx=o.box_2d||o.box||o.bbox;
+ if(!Array.isArray(bx)||bx.length<4)return null;
+ let [y0,x0,y1,x1]=bx.slice(0,4).map(Number);
+ if([y0,x0,y1,x1].some(n=>!isFinite(n)))return null;
+ [y0,y1]=[Math.min(y0,y1),Math.max(y0,y1)];[x0,x1]=[Math.min(x0,x1),Math.max(x0,x1)];
+ [y0,x0,y1,x1]=[y0,x0,y1,x1].map(n=>Math.round(clamp(n,0,1000)));
+ if(y1-y0<4||x1-x0<4)return null;
+ const uk=String(o.uk||o.translation||'').trim();
+ if(!uk)return null;
+ const kind=String(o.kind||'bubble').toLowerCase();
+ return {box:[y0,x0,y1,x1],orig:String(o.text||o.original||'').trim(),uk,kind,on:kind!=='sfx',scale:1};
+}
+function rectOf(box,W,H,pad){
+ const [y0,x0,y1,x1]=box;
+ let x=x0/1000*W,y=y0/1000*H,w=(x1-x0)/1000*W,h=(y1-y0)/1000*H;
+ const px=w*pad,py=h*pad;
+ x-=px;y-=py;w+=2*px;h+=2*py;
+ x=Math.max(0,x);y=Math.max(0,y);w=Math.min(W-x,w);h=Math.min(H-y,h);
+ return {x,y,w,h};
+}
+function layoutText(text,w,h,measure,lo,hi){
+ lo=lo||8;hi=Math.max(lo,Math.min(hi||220,Math.floor(h)));
+ const wrap=size=>{
+  const lines=[];let ok=true;
+  for(const para of String(text).split('\n')){
+   let cur='';
+   for(const word of para.split(/\s+/).filter(Boolean)){
+    const t=cur?cur+' '+word:word;
+    if(!cur){cur=word;if(measure(word,size)>w)ok=false}
+    else if(measure(t,size)<=w)cur=t;
+    else{lines.push(cur);cur=word;if(measure(word,size)>w)ok=false}
+   }
+   lines.push(cur);
+  }
+  return {lines,ok};
+ };
+ const fits=s=>{const r=wrap(s);return r.ok&&r.lines.length*s*1.18<=h};
+ let a=lo,b=hi;
+ while(a<b){const m=Math.ceil((a+b)/2);if(fits(m))a=m;else b=m-1}
+ return {size:a,lines:wrap(a).lines,fit:fits(a)};
+}
+function median(a){a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:255}
+function ringColor(ctx,r){
+ const W=ctx.canvas.width,H=ctx.canvas.height,t=4;
+ const strips=[[r.x,r.y-t-1,r.w,t],[r.x,r.y+r.h+1,r.w,t],[r.x-t-1,r.y,t,r.h],[r.x+r.w+1,r.y,t,r.h]];
+ const R=[],G=[],B=[];
+ for(let [x,y,w,h] of strips){
+  x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(W-x,Math.round(w));h=Math.min(H-y,Math.round(h));
+  if(w<=0||h<=0)continue;
+  const d=ctx.getImageData(x,y,w,h).data;
+  for(let i=0;i<d.length;i+=16){R.push(d[i]);G.push(d[i+1]);B.push(d[i+2])}
+ }
+ const c=[median(R),median(G),median(B)],lm=.299*c[0]+.587*c[1]+.114*c[2];
+ let near=0;for(let i=0;i<R.length;i++)if(Math.abs(.299*R[i]+.587*G[i]+.114*B[i]-lm)<25)near++;
+ return {c,solid:R.length?near/R.length>=.75:true};
+}
+// Шукає внутрішню область бульбашки навколо тексту (заливка від кільця навколо рамки).
+function bubbleRect(ctx,r,c){
+ const W=ctx.canvas.width,H=ctx.canvas.height,ex=r.w*1.2,ey=r.h*1.2;
+ const cx0=Math.max(0,Math.floor(r.x-ex)),cy0=Math.max(0,Math.floor(r.y-ey)),cx1=Math.min(W,Math.ceil(r.x+r.w+ex)),cy1=Math.min(H,Math.ceil(r.y+r.h+ey));
+ const cw=cx1-cx0,ch=cy1-cy0;
+ if(cw<8||ch<8||cw*ch>1.5e6)return null;
+ const d=ctx.getImageData(cx0,cy0,cw,ch).data;
+ const near=i=>Math.abs(d[i]-c[0])+Math.abs(d[i+1]-c[1])+Math.abs(d[i+2]-c[2])<90;
+ const seen=new Uint8Array(cw*ch),stack=[];
+ const seed=(x,y)=>{if(x<0||y<0||x>=cw||y>=ch)return;const k=y*cw+x;if(!seen[k]&&near(k*4)){seen[k]=1;stack.push(k)}};
+ const rx0=Math.round(r.x-cx0),ry0=Math.round(r.y-cy0),rx1=Math.round(r.x+r.w-cx0),ry1=Math.round(r.y+r.h-cy0);
+ for(let x=rx0;x<=rx1;x+=2){seed(x,ry0-3);seed(x,ry1+3)}
+ for(let y=ry0;y<=ry1;y+=2){seed(rx0-3,y);seed(rx1+3,y)}
+ let minx=cw,miny=ch,maxx=0,maxy=0,n=0,touch=false;
+ while(stack.length){
+  const k=stack.pop(),x=k%cw,y=(k/cw)|0;
+  n++;if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+  if(x===0||y===0||x===cw-1||y===ch-1)touch=true;
+  if(x+1<cw){const q=k+1;if(!seen[q]&&near(q*4)){seen[q]=1;stack.push(q)}}
+  if(x>0){const q=k-1;if(!seen[q]&&near(q*4)){seen[q]=1;stack.push(q)}}
+  if(y+1<ch){const q=k+cw;if(!seen[q]&&near(q*4)){seen[q]=1;stack.push(q)}}
+  if(y>0){const q=k-cw;if(!seen[q]&&near(q*4)){seen[q]=1;stack.push(q)}}
+ }
+ if(touch||n<r.w*r.h*.5)return null;
+ minx=Math.min(minx,rx0);miny=Math.min(miny,ry0);maxx=Math.max(maxx,rx1);maxy=Math.max(maxy,ry1);
+ const w=maxx-minx,h=maxy-miny;
+ return {x:cx0+minx,y:cy0+miny,w,h,fill:n/(w*h)};
+}
+const fam=()=>{const f=$('font').value;return f==='sys'?'"Segoe UI",Roboto,Arial,sans-serif':`'${f}',"Segoe UI",Arial,sans-serif`};
+function drawBlock(ctx,b,W,H,pad,family,expand){
+ const r=rectOf(b.box,W,H,pad);
+ const {c,solid}=ringColor(ctx,r);
+ const lum=.299*c[0]+.587*c[1]+.114*c[2];
+ let tr={x:r.x+r.w*.03,y:r.y+r.h*.03,w:r.w*.94,h:r.h*.94};
+ if(expand&&solid){
+  const bb=bubbleRect(ctx,r,c);
+  if(bb){const k=bb.fill>.8?.9:.7;tr={x:bb.x+bb.w*(1-k)/2,y:bb.y+bb.h*(1-k)/2,w:bb.w*k,h:bb.h*k}}
+ }
+ ctx.save();
+ ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;
+ const rad=Math.min(10,r.w/6,r.h/6);
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,rad);else ctx.rect(r.x,r.y,r.w,r.h);
+ ctx.fill();
+ const m=(t,s)=>{ctx.font=`${s}px ${family}`;return ctx.measureText(t).width};
+ const L=layoutText(b.uk,tr.w,tr.h,m,8,Math.min(tr.h,H*.08));
+ const size=Math.max(6,L.size*(b.scale||1)),lh=size*1.18;
+ ctx.font=`${size}px ${family}`;ctx.textAlign='center';ctx.textBaseline='middle';
+ const dark=lum>140;
+ ctx.fillStyle=dark?'#111':'#fff';
+ const cx=tr.x+tr.w/2,y0=tr.y+tr.h/2-L.lines.length*lh/2+lh/2;
+ L.lines.forEach((ln,i)=>{
+  if(!solid){ctx.lineJoin='round';ctx.lineWidth=size/6;ctx.strokeStyle=dark?'#fff':'#000';ctx.strokeText(ln,cx,y0+i*lh)}
+  ctx.fillText(ln,cx,y0+i*lh);
+ });
+ ctx.restore();
+}
+function drawPage(ctx,p,img,orig){
+ ctx.drawImage(img,0,0,p.w,p.h);
+ if(orig)return;
+ const pad=(+$('pad').value||0)/100,f=fam();
+ const ex=$('exp').checked;
+ for(const b of p.blocks)if(b.on)drawBlock(ctx,b,p.w,p.h,pad,f,ex);
+}
+
+/* ---------- сторінки ---------- */
+const status=(m,e)=>{$('st').textContent=m;$('st').className='msg'+(e===true?' err':e==='ok'?' ok':'')};
+const natural=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true});
+async function addFiles(files){
+ const list=[];
+ try{
+  for(const f of files){
+   const ext=f.name.split('.').pop().toLowerCase();
+   if(ext==='cbr'||ext==='rar')throw new Error('Формат CBR (RAR) у браузері відкрити не вдається. Перепакуйте файл у CBZ (наприклад, програмою 7-Zip або Calibre) і завантажте знову.');
+   if(ext==='cbz'||ext==='zip'){
+    const buf=new Uint8Array(await f.arrayBuffer()),Z=await zipEntries(buf);
+    Object.keys(Z).filter(n=>imgExt.test(n)&&!n.endsWith('/')&&!/(^|\/)(__MACOSX\/|\.)/.test(n)).forEach(n=>list.push({name:n,get:()=>zipRead(buf,Z[n])}));
+   }else if(imgExt.test(f.name)||(f.type||'').startsWith('image/')){
+    list.push({name:f.name,get:async()=>new Uint8Array(await f.arrayBuffer())});
+   }
+  }
+ }catch(e){status(e.message,true);return}
+ if(!list.length){status('У вибраних файлах не знайдено зображень.',true);return}
+ list.sort(natural);
+ pages.forEach(releaseImg);
+ pages=list.map(x=>({name:x.name,get:x.get,img:null,w:0,h:0,blocks:[],status:'new',err:''}));
+ cur=-1;sel=-1;
+ $('work').hidden=false;buildThumbs();
+ status(`Сторінок: ${pages.length}. Виберіть ключ і модель, потім натисніть «Перекласти цю сторінку».`,'ok');
+ await selectPage(0);
+}
+function releaseImg(p){if(p.img){try{p.img.close&&p.img.close()}catch(e){}p.img=null}}
+async function getImg(p){
+ if(p.img)return p.img;
+ const bytes=await p.get();
+ const type=/\.png$/i.test(p.name)?'image/png':/\.webp$/i.test(p.name)?'image/webp':/\.gif$/i.test(p.name)?'image/gif':'image/jpeg';
+ const bm=await createImageBitmap(new Blob([bytes],{type}));
+ p.w=bm.width;p.h=bm.height;return p.img=bm;
+}
+function buildThumbs(){
+ const ol=$('thumbs');ol.innerHTML='';
+ pages.forEach((p,i)=>{
+  const li=document.createElement('li');li.dataset.i=i;
+  li.className=i===cur?'cur':'';
+  const lab={new:'',busy:'…',done:'✓',err:'!'}[p.status];
+  li.innerHTML=`<span>${i+1}</span><span class="s ${p.status}">${lab}</span>`;
+  li.title=p.name+(p.err?' — '+p.err:'');
+  li.onclick=()=>selectPage(i);
+  ol.appendChild(li);
+ });
+}
+async function selectPage(i){
+ const old=pages[cur];
+ cur=i;sel=-1;
+ if(old&&old!==pages[i])releaseImg(old);
+ buildThumbs();
+ await render();buildOverlay();fillEditor();
+}
+async function fontsReady(){
+ const f=$('font').value;
+ if(f==='sys'||!document.fonts)return;
+ try{await Promise.all([document.fonts.load(`20px '${f}'`,'Абвгґдеєжзиіїйклмн'),document.fonts.load(`20px '${f}'`,'Abc 123 ’')])}catch(e){}
+}
+async function render(){
+ const p=pages[cur];if(!p)return;
+ const t=++tok;
+ const img=await getImg(p);
+ await fontsReady();
+ if(t!==tok)return;
+ const c=$('cv');
+ if(c.width!==p.w||c.height!==p.h){c.width=p.w;c.height=p.h}
+ drawPage(c.getContext('2d'),p,img,showOrig);
+}
+const sched=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
+
+/* ---------- рамки та редактор ---------- */
+function placeBox(d,b){const [y0,x0,y1,x1]=b.box;d.style.left=x0/10+'%';d.style.top=y0/10+'%';d.style.width=(x1-x0)/10+'%';d.style.height=(y1-y0)/10+'%'}
+function buildOverlay(){
+ const ov=$('ov');ov.innerHTML='';
+ const p=pages[cur];if(!p)return;
+ p.blocks.forEach((b,i)=>{
+  const d=document.createElement('div');d.className='box'+(i===sel?' sel':'')+(b.on?'':' off');d.dataset.i=i;
+  d.innerHTML=`<b>${i+1}</b><div class="hd"></div>`;placeBox(d,b);ov.appendChild(d);
+ });
+ const ol=$('bl');ol.innerHTML='';
+ p.blocks.forEach((b,i)=>{
+  const li=document.createElement('li');li.className=i===sel?'sel':'';
+  li.innerHTML=`<b>${i+1}</b><span></span>`;li.querySelector('span').textContent=b.uk;
+  li.onclick=()=>select(i);ol.appendChild(li);
+ });
+}
+function select(i){sel=i;buildOverlay();fillEditor()}
+function fillEditor(){
+ const p=pages[cur],b=p&&p.blocks[sel];
+ $('edf').hidden=!b;$('del').disabled=!b;
+ if(!b)return;
+ $('eo').textContent=b.orig||'(порожньо)';$('eu').value=b.uk;$('eon').checked=b.on;
+ $('es').value=Math.round((b.scale||1)*100);$('esv').textContent=$('es').value;
+}
+$('ov').addEventListener('pointerdown',e=>{
+ const t=e.target.closest('.box');if(!t)return;
+ const p=pages[cur],i=+t.dataset.i,b=p.blocks[i];
+ e.preventDefault();
+ if(sel!==i){sel=i;[...$('ov').children].forEach(c=>c.classList.toggle('sel',+c.dataset.i===i));fillEditor()}
+ const rect=$('ov').getBoundingClientRect(),mode=e.target.classList.contains('hd')?'size':'move';
+ const s0={x:e.clientX,y:e.clientY,box:b.box.slice()};
+ t.setPointerCapture(e.pointerId);
+ const mv=ev=>{
+  const dx=(ev.clientX-s0.x)/rect.width*1000,dy=(ev.clientY-s0.y)/rect.height*1000;
+  let [y0,x0,y1,x1]=s0.box;
+  if(mode==='move'){const h=y1-y0,w=x1-x0;y0=clamp(y0+dy,0,1000-h);x0=clamp(x0+dx,0,1000-w);y1=y0+h;x1=x0+w}
+  else{y1=clamp(y1+dy,y0+10,1000);x1=clamp(x1+dx,x0+10,1000)}
+  b.box=[y0,x0,y1,x1].map(Math.round);placeBox(t,b);sched();
+ };
+ const up=()=>{t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up)};
+ t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up);
+});
+$('eu').oninput=()=>{const b=pages[cur].blocks[sel];if(b){b.uk=$('eu').value;sched();const li=$('bl').children[sel];if(li)li.querySelector('span').textContent=b.uk}};
+$('eon').onchange=()=>{const b=pages[cur].blocks[sel];if(b){b.on=$('eon').checked;buildOverlay();sched()}};
+$('es').oninput=()=>{const b=pages[cur].blocks[sel];$('esv').textContent=$('es').value;if(b){b.scale=$('es').value/100;sched()}};
+$('pad').oninput=()=>{$('padv').textContent=$('pad').value;sched()};
+$('exp').onchange=()=>sched();
+$('add').onclick=()=>{const p=pages[cur];if(!p)return;p.blocks.push({box:[420,300,520,700],orig:'',uk:'Текст',kind:'bubble',on:true,scale:1});select(p.blocks.length-1);sched()};
+$('del').onclick=()=>{const p=pages[cur];if(sel<0)return;p.blocks.splice(sel,1);sel=-1;buildOverlay();fillEditor();sched()};
+$('orig').onclick=()=>{showOrig=!showOrig;$('orig').textContent=showOrig?'Показати переклад':'Показати оригінал';render()};
+$('font').onchange=()=>render();
+
+/* ---------- Gemini ---------- */
+const wait=async s=>{for(let i=s;i>0;i--){if(stop)throw new Error('stopped');status(`Ліміт або перевантаження Gemini — чекаю ${i} с…`);await sleep(1000)}};
+async function loadModels(quiet){
+ const k=$('gk').value.trim();
+ if(!k){status('Введіть ключ Gemini API.',true);return}
+ try{
+  const r=await fetch(GAPI+'models?pageSize=200',{headers:{'x-goog-api-key':k}});
+  if(!r.ok)throw new Error(r.status===400||r.status===403?'Ключ не підходить (помилка '+r.status+').':'Помилка HTTP '+r.status);
+  const ms=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(m.name)&&!/image|tts|embed|live|audio|robot|computer|learnlm|gemma/i.test(m.name));
+  if(!ms.length)throw new Error('Для цього ключа не знайдено підходящих моделей.');
+  ms.sort((a,b)=>(/flash/i.test(b.name)-/flash/i.test(a.name)));
+  const saved=localStorage.getItem('gmodel_comics');
+  const best=ms.find(m=>m.name.replace('models/','')===saved)||ms.find(m=>/flash/i.test(m.name)&&!/lite|preview|exp/i.test(m.name))||ms[0];
+  $('gm').innerHTML=ms.map(m=>{const id=m.name.replace('models/','');return`<option value="${id}"${m===best?' selected':''}>${m.displayName||id}</option>`}).join('');
+  $('gm').disabled=false;
+  try{$('grem').checked?localStorage.setItem('gkey',k):localStorage.removeItem('gkey')}catch(e){}
+  if(!quiet)status('Ключ працює. Моделей доступно: '+ms.length+'.','ok');
+ }catch(e){status(e.message,true)}
+}
+$('gchk').onclick=()=>loadModels(false);
+$('gm').onchange=()=>{try{localStorage.setItem('gmodel_comics',$('gm').value)}catch(e){}};
+try{const k=localStorage.getItem('gkey');if(k){$('gk').value=k;$('grem').checked=true;loadModels(true)}}catch(e){}
+
+async function gem(parts){
+ const url=GAPI+'models/'+encodeURIComponent($('gm').value)+':generateContent';
+ const cfgs=[{temperature:.3,maxOutputTokens:16000,responseMimeType:'application/json'},{temperature:.3,maxOutputTokens:16000}];
+ let ci=0;
+ for(let a=0;a<6;a++){
+  if(stop)throw new Error('stopped');
+  let r;
+  try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':$('gk').value.trim()},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:cfgs[ci],safetySettings:SAFE})})}
+  catch(e){await wait(5);continue}
+  if(r.status===429||r.status>=500){
+   const t=await r.text();
+   if(r.status===429&&/PerDay|per day/i.test(t)){const e=new Error('Добовий ліміт безкоштовного тарифу вичерпано. Збережіть правки й продовжіть завтра (ліміти оновлюються опівночі за тихоокеанським часом) або виберіть іншу модель.');e.fatal=true;throw e}
+   await wait(Math.min(20*(a+1),90));continue;
+  }
+  if(!r.ok){
+   const t=await r.text();let m=t;try{m=JSON.parse(t).error.message}catch(x){}
+   if(r.status===400&&ci===0){ci=1;continue}
+   const e=new Error(m||('Помилка HTTP '+r.status));e.fatal=[400,401,403,404].includes(r.status);throw e;
+  }
+  const j=await r.json();
+  if(j.promptFeedback&&j.promptFeedback.blockReason)throw new Error('Gemini відхилив сторінку (фільтр: '+j.promptFeedback.blockReason+').');
+  const c=j.candidates&&j.candidates[0];
+  if(!c||!c.content||!c.content.parts)throw new Error('Порожня відповідь Gemini'+(c&&c.finishReason?' ('+c.finishReason+')':'')+'.');
+  return c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join('');
+ }
+ throw new Error('Gemini не відповів після кількох спроб.');
+}
+async function small(img,max){
+ const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.85).split(',')[1];
+}
+const promptFor=(i)=>{
+ const rtl=$('dir').value==='rtl';
+ const prev=pages[i-1]&&pages[i-1].blocks.slice(-4).map(b=>b.uk).join(' | ');
+ const g=$('ctx').value.trim();
+ return `Ти професійний перекладач коміксів і манги українською. На зображенні — сторінка коміксу.
+Знайди ВЕСЬ текст, який потрібно перекласти: репліки в бульбашках, текст у блоках оповіді, написи, звукові ефекти.
+Для кожного блоку поверни об'єкт:
+- "box_2d": [ymin, xmin, ymax, xmax] — координати від 0 до 1000 відносно зображення, рамка ТІЛЬКИ навколо самого тексту (не всієї бульбашки);
+- "text": оригінальний текст;
+- "uk": переклад українською — природна жива мова, зберігай тон і характер персонажа, імена передавай усталено й однаково, роби переклад якомога коротшим, щоб він поміщався в бульбашку;
+- "kind": "bubble", "caption", "sfx" або "other".
+Порядок блоків — за порядком читання ${rtl?'(справа наліво, згори вниз)':'(зліва направо, згори вниз)'}.
+Якщо тексту на сторінці немає, поверни [].${g?'\nГлосарій (дотримуйся його):\n'+g:''}${prev?'\nКінець попередньої сторінки (для узгодження стилю, НЕ перекладай): '+prev:''}
+Відповідай ЛИШЕ JSON-масивом, без пояснень.`;
+};
+async function translatePage(i){
+ const p=pages[i];
+ p.status='busy';buildThumbs();
+ try{
+  const img=await getImg(p);
+  const b64=await small(img,1600);
+  if(i!==cur)releaseImg(p);
+  const raw=await gem([{inlineData:{mimeType:'image/jpeg',data:b64}},{text:promptFor(i)}]);
+  p.blocks=parseBlocks(raw);p.status='done';p.err='';
+ }catch(e){p.status='err';p.err=e.message;buildThumbs();throw e}
+ buildThumbs();
+ if(i===cur){sel=-1;await render();buildOverlay();fillEditor()}
+}
+function ui(run){['tr1','trall','cbz','jpg','sv'].forEach(id=>$(id).disabled=run);$('stop').hidden=!run}
+function needKey(){if(!$('gk').value.trim()||$('gm').disabled){status('Спершу введіть ключ і натисніть «Перевірити ключ і завантажити моделі».',true);return true}return false}
+$('tr1').onclick=async()=>{
+ if(busy||needKey())return;busy=true;stop=false;ui(true);status('Перекладаю сторінку…');
+ try{await translatePage(cur);status(`Готово: знайдено блоків — ${pages[cur].blocks.length}. Перевірте переклад і за потреби виправте.`,'ok')}
+ catch(e){if(e.message!=='stopped')status(e.message,true);else status('Зупинено.')}
+ busy=false;ui(false);
+};
+$('trall').onclick=async()=>{
+ if(busy||needKey())return;busy=true;stop=false;ui(true);
+ let done=0,err='';
+ try{
+  for(let i=0;i<pages.length;i++){
+   if(stop)break;
+   if(pages[i].status==='done'){done++;continue}
+   status(`Перекладаю сторінку ${i+1} з ${pages.length}…`);
+   try{await translatePage(i);done++}
+   catch(e){if(e.message==='stopped')break;if(e.fatal){err=e.message;break}}
+  }
+ }finally{busy=false;ui(false)}
+ const bad=pages.filter(p=>p.status==='err').length;
+ if(err)status(err,true);
+ else status(`Перекладено сторінок: ${pages.filter(p=>p.status==='done').length} із ${pages.length}.`+(bad?` З помилками: ${bad} (наведіть на сторінку, щоб побачити причину).`:'')+(stop?' Зупинено.':''),bad?true:'ok');
+};
+$('stop').onclick=()=>{stop=true};
+
+/* ---------- експорт, збереження правок ---------- */
+async function renderTo(p){
+ const img=await getImg(p);await fontsReady();
+ const c=document.createElement('canvas');c.width=p.w;c.height=p.h;
+ drawPage(c.getContext('2d'),p,img,false);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+ if(p!==pages[cur])releaseImg(p);
+ return new Uint8Array(await blob.arrayBuffer());
+}
+$('jpg').onclick=async()=>{
+ const p=pages[cur];if(!p)return;
+ const bytes=await renderTo(p);
+ save(new Blob([bytes],{type:'image/jpeg'}),'ukr_'+String(cur+1).padStart(4,'0')+'.jpg');
+};
+$('cbz').onclick=async()=>{
+ if(busy||!pages.length)return;busy=true;ui(true);
+ try{
+  const files=[];
+  for(let i=0;i<pages.length;i++){
+   status(`Збираю CBZ: сторінка ${i+1} з ${pages.length}…`);
+   files.push({name:'ukr_'+String(i+1).padStart(4,'0')+'.jpg',data:await renderTo(pages[i])});
+  }
+  save(zip(files),'комікс_українською.cbz');
+  status('CBZ готовий. Сторінки без перекладу збережено в оригіналі.','ok');
+ }catch(e){status('Не вдалося зібрати CBZ: '+e.message,true)}
+ busy=false;ui(false);
+};
+$('sv').onclick=()=>{
+ const data={v:1,pages:pages.map(p=>({name:p.name,status:p.status,blocks:p.blocks}))};
+ save(new Blob([JSON.stringify(data)],{type:'application/json'}),'правки_коміксу.json');
+};
+$('ld').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d||!Array.isArray(d.pages))throw new Error('Файл правок має неправильний формат.');
+  const by=Object.fromEntries(d.pages.map(x=>[x.name,x]));
+  let n=0;pages.forEach(p=>{const x=by[p.name];if(x&&Array.isArray(x.blocks)){p.blocks=x.blocks.filter(b=>b&&Array.isArray(b.box));p.status=x.status==='done'?'done':'new';n++}});
+  buildThumbs();await render();buildOverlay();fillEditor();
+  status(n?`Відновлено сторінок: ${n}.`:'У файлі правок немає сторінок із такими назвами, як у відкритому коміксі.',n?'ok':true);
+ }catch(err){status(err.message,true)}
+ e.target.value='';
+};
+
+/* ---------- вибір файлів ---------- */
+$('f').onchange=e=>{if(e.target.files.length)addFiles([...e.target.files])};
+const dz=$('dz');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{const fl=e.dataTransfer&&e.dataTransfer.files;if(fl&&fl.length)addFiles([...fl])});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+addEventListener('beforeunload',e=>{if(pages.some(p=>p.blocks.length)){e.preventDefault();e.returnValue=''}});
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+[
+ {
+  "box_2d": [
+   105,
+   179,
+   183,
+   421
+  ],
+  "text": "I told you not to open that door!",
+  "uk": "Я ж казав тобі не відчиняти ті двері, невже було так важко послухатися!",
+  "kind": "bubble"
+ },
+ {
+  "box_2d": [
+   335,
+   626,
+   418,
+   861
+  ],
+  "text": "Too late. It's already open...",
+  "uk": "Запізно. Вони вже відчинені…",
+  "kind": "bubble"
+ },
+ {
+  "box_2d": [
+   549,
+   59,
+   573,
+   570
+  ],
+  "text": "Meanwhile, in the castle",
+  "uk": "Тим часом у замку",
+  "kind": "caption"
+ },
+ {
+  "box_2d": [
+   790,
+   680,
+   900,
+   960
+  ],
+  "text": "BOOM",
+  "uk": "БУМ",
+  "kind": "sfx"
+ }
+]
