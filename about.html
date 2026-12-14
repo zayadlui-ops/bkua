@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Про проєкт «Книги українською»: як це працює, що з вашими даними, авторські права й обмеження.">
+<meta name="theme-color" content="#06142e">
+<link rel="icon" type="image/svg+xml" href="assets/logo-book.svg">
+<title>Про проєкт — Книги українською</title>
+<style>
+:root{--bg:#06142e;--surface:#0b1d3b;--blue-glow:#39a8ff;--gold:#ffc400;--text:#f5f8ff;--muted:#a9b9d2;--border:rgba(157,190,240,.22);color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 78% 6%,#10366c 0,transparent 38%),var(--bg);background-attachment:fixed;font:16px/1.65 Inter,Manrope,"Segoe UI",system-ui,sans-serif}
+.shell{max-width:820px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+header img{width:56px;height:47px}
+header a.brand{display:flex;flex-direction:column;color:inherit;text-decoration:none;line-height:1.2}
+header strong{font-size:22px;letter-spacing:-.02em}
+header span{color:var(--muted);font-size:13px}
+.back{margin-left:auto;color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.back:hover{color:var(--text)}
+h1{margin:28px 0 8px;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.03em}
+h2{margin:30px 0 8px;font-size:20px}
+p,li{color:#d4dfef}
+ul{padding-left:20px}
+li{margin:6px 0}
+.note{margin:18px 0;padding:14px 16px;border:1px solid #ffc40066;border-radius:16px;background:#ffc4000d}
+a{color:var(--blue-glow)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border-radius:28px;background:var(--gold);color:#101b2b;font-weight:800;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fine{color:var(--muted);font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<img src="assets/logo-book.svg" alt="">
+<a class="brand" href="./"><strong>Книги українською</strong><span>Інтелектуальний переклад книг</span></a>
+<a class="back" href="./">← На головну</a>
+</header>
+<main>
+<h1>Про проєкт</h1>
+<p>«Книги українською» — безкоштовний сайт, який допомагає перекласти електронну книгу українською: розбиває її на розділи, перекладає, зберігає ілюстрації й збирає готову книгу у форматі EPUB, FB2, PDF, HTML або TXT, за потреби з обкладинкою.</p>
+
+<h2>Як це працює</h2>
+<ul>
+<li><b>Вхідні формати:</b> EPUB, PDF із текстовим шаром, FB2, HTML, TXT, MD. Скани без тексту потрібно спершу розпізнати (OCR).</li>
+<li><b>Швидкий режим</b> використовує вбудований перекладач браузера (Chrome 138+ або Edge 148+ на комп’ютері). Переклад виконується на вашому пристрої.</li>
+<li><b>Літературний режим</b> використовує Google Gemini за вашим власним ключем із Google AI Studio. Можна обрати стиль перекладу (фентезі, детектив, класика та ін.), перед цим — спробувати перший розділ.</li>
+<li><b>Обкладинку</b> можна завантажити свою або (з ключем Gemini) згенерувати; назву й автора на неї накладає сам сайт.</li>
+</ul>
+
+<h2>Що відбувається з вашими даними</h2>
+<ul>
+<li>У проєкту немає власного сервера: книги не завантажуються на наш бік і не зберігаються нами. Сайт лише віддає сторінку й скрипти (хостинг GitHub Pages, який, як і будь-який хостинг, може вести технічні журнали відвідувань).</li>
+<li>У швидкому режимі текст нікуди не надсилається.</li>
+<li>У літературному режимі фрагменти книги (і, якщо ви генеруєте обкладинку, її назва й опис) надсилаються в Google Gemini API від вашого імені. На це поширюються умови Google; для безкоштовного тарифу вони можуть відрізнятися від платного, тож варто ознайомитися з ними.</li>
+<li>Ключ Gemini лишається у вашому браузері й надсилається лише до Google. У пам’яті пристрою він зберігається, лише якщо ви поставили позначку «Запам’ятати».</li>
+<li>Щоб переклад можна було продовжити після зупинки, прогрес (переклад і глосарій) зберігається в сховищі вашого браузера на цьому пристрої. Кнопка «Почати заново» або очищення даних сайту видаляє його.</li>
+<li>Ми не використовуємо аналітику та рекламні скрипти. Шрифти системні.</li>
+</ul>
+
+<div class="note"><b>Авторське право.</b> Переклад — це відтворення й переробка тексту. Користуйтеся сайтом лише з книгами, права на які ви маєте, або з творами у вільному доступі. Відповідальність за дотримання законодавства лежить на користувачеві. Не поширюйте переклад без дозволу правовласника.</div>
+
+<h2>Обмеження</h2>
+<ul>
+<li>Це машинний переклад. Для художньої книги результат бажано пройти редактором.</li>
+<li>Складна верстка (колонки, таблиці, виноски) у PDF може читатися гірше; формули й складне форматування не зберігаються.</li>
+<li>Безкоштовні ліміти Gemini можуть не дозволити перекласти велику книгу за один день: прогрес зберігається, переклад можна продовжити пізніше.</li>
+<li>Переклад не відбувається у фоні: поки він триває, вкладка має лишатися відкритою.</li>
+</ul>
+
+<h2>Сторонні компоненти</h2>
+<ul>
+<li><a href="https://mozilla.github.io/pdf.js/" rel="noopener">PDF.js</a> від Mozilla (Apache-2.0) — читання PDF; файли лежать у папці <code>vendor</code>.</li>
+<li>Ідея поділу книги на частини з відновленням після зупинки натхненна проєктом <a href="https://github.com/deusyu/translate-book" rel="noopener">deusyu/translate-book</a> (MIT).</li>
+</ul>
+
+<h2>Підтримати розробника</h2>
+<p>Сайт безкоштовний і без реклами. Якщо він став вам у пригоді — можна подякувати розробнику.</p>
+<p><a class="btn" href="https://linktr.ee/Laptop360" target="_blank" rel="noopener noreferrer">Підтримати розробника</a></p>
+<p class="fine">Версія 1.1. Питання й побажання — через сторінку розробника за посиланням вище.</p>
+</main>
+</div>
+</body>
+</html>
