@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Безкоштовний український переклад книг прямо в браузері: завантажте книгу й отримайте EPUB, FB2, PDF, HTML або TXT.">
+<meta name="description" content="Безкоштовний український переклад книг прямо в браузері: завантажте книгу й отримайте EPUB, FB2, DOCX, PDF, HTML або TXT.">
 <meta name="theme-color" content="#06142e">
 <link rel="canonical" href="https://bkua.pp.ua/">
 <meta property="og:title" content="Книги українською">
@@ -165,7 +165,7 @@ footer{margin-top:26px;text-align:center}
 
 <section id="p0" role="tabpanel" aria-labelledby="tb0">
 <div id="gate">
-<label class="drop" id="dz"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 21v-9M8.5 15.2 12 11.7l3.5 3.5"/></svg><strong>Перетягніть файл сюди або натисніть для вибору</strong><small>Підтримуються: EPUB, PDF, FB2, HTML, TXT, MD</small><input type="file" id="f0" accept=".epub,application/epub+zip,.pdf,application/pdf,.fb2,.html,.htm,.txt,.md,text/plain"></label>
+<label class="drop" id="dz"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 21v-9M8.5 15.2 12 11.7l3.5 3.5"/></svg><strong>Перетягніть файл сюди або натисніть для вибору</strong><small>Підтримуються: EPUB, PDF, FB2, FB2.ZIP, DOCX, HTML, TXT, MD</small><input type="file" id="f0" accept=".epub,application/epub+zip,.pdf,application/pdf,.fb2,.docx,.zip,.html,.htm,.txt,.md,text/plain"></label>
 <div class="row" style="justify-content:center"><button class="btn sun" id="pick" type="button">Вибрати файл</button></div>
 </div>
 <div class="fcard" id="fcard" hidden>
@@ -193,6 +193,7 @@ footer{margin-top:26px;text-align:center}
 </div>
 </div>
 <div class="row"><label><input type="checkbox" id="pimg" checked> Для PDF: витягувати ілюстрації</label></div>
+<div class="row"><label>Кодування TXT, FB2, HTML: <select id="enc"><option value="auto">визначити автоматично</option><option value="utf-8">UTF-8</option><option value="windows-1251">Windows-1251</option><option value="koi8-u">KOI8-U</option><option value="windows-1252">Windows-1252</option></select></label></div>
 </details>
 <div class="row"><button class="btn sun" id="go" disabled>Перекласти українською</button><button class="btn alt" id="try" disabled>Спробувати на першому розділі</button><button class="btn alt" id="stop" hidden>Зупинити</button><button class="btn alt" id="rst" hidden>Почати заново</button></div>
 <progress id="pg" value="0" max="1" hidden aria-label="Прогрес перекладу"></progress>
@@ -211,8 +212,8 @@ footer{margin-top:26px;text-align:center}
 </section>
 
 <section id="p1" role="tabpanel" aria-labelledby="tb1" hidden>
-<label class="drop">Виберіть або перетягніть файл книги (.epub, .pdf, .fb2, .html, .txt, .md)
-<input type="file" id="f1" accept=".epub,application/epub+zip,.pdf,application/pdf,.fb2,.html,.htm,.txt,.md,text/plain"></label>
+<label class="drop">Виберіть або перетягніть файл книги (.epub, .pdf, .fb2, .fb2.zip, .docx, .html, .txt, .md)
+<input type="file" id="f1" accept=".epub,application/epub+zip,.pdf,application/pdf,.fb2,.docx,.zip,.html,.htm,.txt,.md,text/plain"></label>
 <div class="row">
 <label>Мій шаблон заголовка розділу (regex, необов’язково):</label>
 <input type="text" id="rx" placeholder="напр. ^(Chapter|CHAPTER) \d+">
@@ -265,8 +266,11 @@ footer{margin-top:26px;text-align:center}
 <button class="btn" data-f="pdf" disabled>Зібрати PDF</button>
 <button class="btn alt" data-f="html" disabled>Зібрати HTML</button>
 <button class="btn alt" data-f="txt" disabled>Зібрати TXT</button>
+<button class="btn alt" data-f="docx" disabled>Зібрати DOCX</button>
+<button class="btn alt" data-f="md" disabled>Зібрати Markdown</button>
+<button class="btn alt" data-f="fb2zip" disabled>Зібрати FB2.ZIP</button>
 </div>
-<div class="msg">Обкладинка потрапляє в EPUB, FB2, PDF і HTML (у TXT її немає). Для PDF відкриється вікно друку — виберіть «Зберегти як PDF».</div>
+<div class="msg">Обкладинка потрапляє в EPUB, FB2, FB2.ZIP, DOCX, PDF і HTML (у TXT і Markdown її немає). Markdown із ілюстраціями віддається архівом із папкою images. Для PDF відкриється вікно друку — виберіть «Зберегти як PDF».</div>
 </section>
 </div>
 <footer>
@@ -290,7 +294,31 @@ const words=s=>(s.trim().match(/\S+/g)||[]).length;
 const slug=s=>s.replace(/[^\p{L}\p{N}]+/gu,'_').replace(/^_|_$/g,'').slice(0,40)||'chapter';
 const pad=n=>String(n).padStart(3,'0');
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const read=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsText(f)});
+// ===== кодування тексту =====
+let lastEnc='utf-8';
+function decodeText(bytes){
+ const manual=$('enc')?$('enc').value:'auto';
+ const dec=(l,fatal)=>new TextDecoder(l,{fatal:!!fatal}).decode(bytes);
+ if(manual!=='auto')return {text:dec(manual),enc:manual};
+ if(bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF)return {text:dec('utf-8').replace(/^\uFEFF/,''),enc:'utf-8'};
+ if(bytes[0]===0xFF&&bytes[1]===0xFE)return {text:dec('utf-16le'),enc:'utf-16le'};
+ if(bytes[0]===0xFE&&bytes[1]===0xFF)return {text:dec('utf-16be'),enc:'utf-16be'};
+ const head=new TextDecoder('latin1').decode(bytes.subarray(0,1024));
+ const m=head.match(/encoding=["']([\w-]+)["']/i)||head.match(/charset=["']?([\w-]+)/i);
+ if(m&&!/^utf-?8$/i.test(m[1])){try{return {text:dec(m[1].toLowerCase()),enc:m[1].toLowerCase()}}catch(e){}}
+ try{return {text:dec('utf-8',true),enc:'utf-8'}}catch(e){}
+ let hi=0;for(let i=0;i<bytes.length;i++)if(bytes[i]>=0x80)hi++;
+ let best=null;
+ for(const l of ['windows-1251','koi8-u','ibm866']){
+  const t=dec(l);let cyr=0,low=0,ukr=0;
+  for(const ch of t){const c=ch.charCodeAt(0);if(c>=0x400&&c<=0x4FF){cyr++;if(c>=0x430&&c<=0x45F)low++;if('іїєґ'.includes(ch))ukr++}}
+  const score=cyr?low/cyr+Math.min(cyr/t.length,1)*.5+(ukr?.05:0):0;
+  if(!best||score>best.s)best={l,t,s:score,cyr};
+ }
+ if(best&&best.cyr>=Math.max(3,hi*.6)&&best.s>.9)return {text:best.t,enc:best.l};
+ return {text:dec('windows-1252'),enc:'windows-1252'};
+}
+const read=async f=>{const r=decodeText(new Uint8Array(await f.arrayBuffer()));lastEnc=r.enc;return r.text};
 
 // ===== ілюстрації =====
 const PH=/^\[\[IMG:(\d+)\]\]$/;
@@ -597,12 +625,79 @@ async function fromEpub(f){
  return out.join('\n\n');
 }
 const stat=t=>{$('m0').className='msg';$('m1').className='msg';$('m0').textContent=t;$('m1').textContent=t};
+
+// ===== DOCX та FB2.ZIP (читання) =====
+async function fromDocx(f){
+ const buf=new Uint8Array(await f.arrayBuffer()),Z=await zipEntries(buf),td=new TextDecoder('utf-8');
+ const get=async n=>Z[n]?await zipRead(buf,Z[n]):null;
+ const doc=await get('word/document.xml');
+ if(!doc)throw new Error('У файлі немає word/document.xml — це не DOCX.');
+ const xml=b=>new DOMParser().parseFromString(td.decode(b),'text/xml');
+ const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const sty={};
+ const st=await get('word/styles.xml');
+ if(st)[...xml(st).getElementsByTagNameNS(W,'style')].forEach(x=>{const n=x.getElementsByTagNameNS(W,'name')[0];sty[x.getAttributeNS(W,'styleId')]=n?n.getAttributeNS(W,'val'):''});
+ const rels={};
+ const rl=await get('word/_rels/document.xml.rels');
+ if(rl)[...xml(rl).getElementsByTagNameNS('*','Relationship')].forEach(r=>{rels[r.getAttribute('Id')]=r.getAttribute('Target')});
+ const core=await get('docProps/core.xml');
+ if(core){const t=xml(core).getElementsByTagNameNS('*','title')[0];if(t&&t.textContent.trim())book.name=t.textContent.trim().slice(0,120)}
+ const MIMES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp'};
+ const cache={};
+ const picture=async id=>{
+  const tg=rels[id];if(!tg)return null;
+  const path=tg.startsWith('/')?tg.slice(1):'word/'+tg;
+  if(cache[path]!==undefined)return cache[path];
+  const mime=MIMES[path.split('.').pop().toLowerCase()];
+  let r=null;
+  if(mime){const b=await get(path);if(b&&b.length>1500)r='[[IMG:'+addImage(b,mime)+']]'}
+  return cache[path]=r;
+ };
+ const inTx=n=>{for(let p=n.parentNode;p;p=p.parentNode)if(p.localName==='txbxContent')return true;return false};
+ const out=[];
+ const body=xml(doc).getElementsByTagNameNS(W,'body')[0];
+ for(const p of body.getElementsByTagNameNS(W,'p')){
+  if(inTx(p))continue;
+  let txt='';const ids=[];
+  for(const e of p.getElementsByTagNameNS('*','*')){
+   if(inTx(e))continue;
+   const ln=e.localName;
+   if(ln==='t')txt+=e.textContent;
+   else if(ln==='tab'||ln==='br'||ln==='cr')txt+=' ';
+   else if(ln==='blip'||ln==='imagedata'){const id=e.getAttributeNS(R,'embed')||e.getAttributeNS(R,'id');if(id)ids.push(id)}
+  }
+  txt=txt.replace(/\s+/g,' ').trim();
+  const ps=p.getElementsByTagNameNS(W,'pStyle')[0],sid=ps?ps.getAttributeNS(W,'val'):'';
+  const sn=(sty[sid]||sid||'').toLowerCase().trim();
+  const ol=p.getElementsByTagNameNS(W,'outlineLvl')[0];
+  const head=/^((heading|заголовок)\s*[12]?|title|назва)$/.test(sn)||(ol&&+ol.getAttributeNS(W,'val')<=1);
+  if(txt)out.push(head?'# '+txt:txt);
+  for(const id of ids){const ph=await picture(id);if(ph)out.push(ph)}
+ }
+ return out.join('\n\n');
+}
+async function fromZipBook(f){
+ const buf=new Uint8Array(await f.arrayBuffer()),Z=await zipEntries(buf);
+ const names=Object.keys(Z).filter(n=>!n.endsWith('/')&&!/(^|\/)(__MACOSX\/|\.)/.test(n));
+ const name=names.find(n=>/\.fb2$/i.test(n))||names.find(n=>/\.(txt|md|html?)$/i.test(n));
+ if(!name)throw new Error('В архіві не знайдено книги (.fb2, .txt або .html).');
+ const r=decodeText(await zipRead(buf,Z[name]));lastEnc=r.enc;
+ const ext=name.split('.').pop().toLowerCase();
+ book.name=name.replace(/^.*\//,'').replace(/\.[^.]+$/,'');
+ if(ext==='fb2'){const x=fromFb2(r.text);if(x.title)book.name=x.title;return x.text}
+ if(ext==='html'||ext==='htm')return fromHtml(r.text);
+ return r.text;
+}
+const UNSUPPORTED={doc:'Старий формат Word (.doc) не підтримується: відкрийте файл у Word і збережіть як DOCX.',rtf:'Формат RTF поки не підтримується: збережіть файл як DOCX або TXT.',mobi:'Формат MOBI поки не підтримується: перетворіть його на EPUB (наприклад, у Calibre).',azw3:'Формат AZW3 поки не підтримується: перетворіть його на EPUB (наприклад, у Calibre).',azw:'Формат AZW поки не підтримується: перетворіть його на EPUB (наприклад, у Calibre).',djvu:'Формат DjVu поки не підтримується: потрібне розпізнавання тексту (OCR) і перетворення на PDF.',cbz:'Це комікс: відкрийте його на сторінці «Комікси».',cbr:'Це комікс: відкрийте його на сторінці «Комікси».'};
 async function loadBook(f){
- resetImgs();
+ resetImgs();lastEnc='utf-8';
  const ext=f.name.split('.').pop().toLowerCase();
  book.name=f.name.replace(/\.[^.]+$/,'');
  if(ext==='pdf')return await fromPdf(f);
  if(ext==='epub')return await fromEpub(f);
+ if(ext==='docx')return await fromDocx(f);
+ if(ext==='zip')return await fromZipBook(f);
+ if(UNSUPPORTED[ext])throw new Error(UNSUPPORTED[ext]);
  const src=await read(f);
  if(ext==='fb2'){const r=fromFb2(src);if(r.title)book.name=r.title;return r.text}
  if(ext==='html'||ext==='htm')return fromHtml(src);
@@ -658,6 +753,7 @@ $('f1').onchange=async e=>{
  if(!src.trim()){$('m1').textContent='Файл порожній або нечитабельний.';$('m1').className='msg err';return}
  book.text=src;split();
  const ni=Object.keys(IMGS).length;if(ni)$('m1').textContent+=` Ілюстрацій: ${ni}.`;
+ if(lastEnc!=='utf-8')$('m1').textContent+=` Кодування: ${lastEnc}.`;
 };
 $('re').onclick=split;
 
@@ -800,13 +896,118 @@ function printPdf(){
  f.srcdoc=htmlDoc();
 }
 
-document.querySelectorAll('.fmts .btn').forEach(b=>b.onclick=()=>{
+
+// ===== нові формати виходу =====
+async function deflateRaw(data){
+ const rs=new ReadableStream({start(c){c.enqueue(data);c.close()}}).pipeThrough(new CompressionStream('deflate-raw'));
+ return new Uint8Array(await new Response(rs).arrayBuffer());
+}
+async function zipAsync(files){
+ const enc=new TextEncoder(),chunks=[],cen=[];let off=0;
+ for(const f of files){
+  const nm=enc.encode(f.name),cr=crc(f.data),sz=f.data.length;
+  let data=f.data,m=0;
+  if(f.c&&self.CompressionStream&&sz>64){try{const z=await deflateRaw(f.data);if(z.length<sz){data=z;m=8}}catch(e){}}
+  const cs=data.length;
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,m,true);
+  h.setUint16(12,0x21,true);h.setUint32(14,cr,true);h.setUint32(18,cs,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+  chunks.push(h.buffer,nm,data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,m,true);
+  c.setUint16(14,0x21,true);c.setUint32(16,cr,true);c.setUint32(20,cs,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(c.buffer,nm);
+  off+=30+nm.length+cs;
+ }
+ const csz=cen.reduce((a,b)=>a+b.byteLength,0);
+ const e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+ return new Blob([...chunks,...cen,e.buffer],{type:'application/zip'});
+}
+const blobBytes=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(new Uint8Array(fr.result));fr.readAsArrayBuffer(b)});
+
+function buildMd(){
+ const {t,a}=meta(),cs=chaptersOf(),used=new Set();
+ let s=`# ${t}\n\n`+(a?`*${a}*\n\n`:'');
+ cs.forEach(c=>{
+  s+=`## ${c.title}\n\n`;
+  c.paras.forEach(x=>{
+   const m=x.match(PH);
+   if(m){const im=IMGS[m[1]];if(im){used.add(+m[1]);s+=`![](images/img${m[1]}.${im.ext})\n\n`}}
+   else s+=x.replace(/^(#+|[-*+>]|\d+\.)(\s)/,'\\$1$2')+'\n\n';
+  });
+ });
+ return {text:s,used};
+}
+function imgSize(im){
+ const b=im.bytes;
+ try{
+  if(im.mime==='image/png')return [((b[16]<<24)|(b[17]<<16)|(b[18]<<8)|b[19])>>>0,((b[20]<<24)|(b[21]<<16)|(b[22]<<8)|b[23])>>>0];
+  if(im.mime==='image/gif')return [b[6]|(b[7]<<8),b[8]|(b[9]<<8)];
+  if(im.mime==='image/jpeg'){
+   let i=2;
+   while(i<b.length-9){
+    if(b[i]!==0xFF){i++;continue}
+    const m=b[i+1];
+    if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return [(b[i+7]<<8)|b[i+8],(b[i+5]<<8)|b[i+6]];
+    i+=2+((b[i+2]<<8)|b[i+3]);
+   }
+  }
+ }catch(e){}
+ return [800,600];
+}
+async function buildDocx(){
+ const {t,a}=meta(),cs=chaptersOf(),enc=new TextEncoder(),F=[],used=new Map();
+ let n=0,did=0;
+ const regKey=(key,im)=>{if(!used.has(key))used.set(key,{rid:'rIm'+(++n),name:`img${key}.${im.ext}`,im});return used.get(key)};
+ const OKM=/^image\/(jpeg|png|gif)$/;
+ const pic=(key,im)=>{
+  if(!im||!OKM.test(im.mime))return '';
+  const u=regKey(key,im),[w,h]=imgSize(im),cx=Math.min(5486400,Math.round(w*9525)),cy=Math.round(cx*h/w);
+  did++;
+  return `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${did}" name="Picture ${did}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${did}" name="${u.name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${u.rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+ };
+ const run=x=>`<w:r><w:t xml:space="preserve">${esc(x).replace(/\n/g,'</w:t><w:br/><w:t xml:space="preserve">')}</w:t></w:r>`;
+ const para=(x,style,jc)=>`<w:p>${style||jc?`<w:pPr>${style?`<w:pStyle w:val="${style}"/>`:''}${jc?`<w:jc w:val="${jc}"/>`:''}</w:pPr>`:''}${run(x)}</w:p>`;
+ let body='';
+ if(cover)body+=pic('cover',{bytes:cover.bytes,mime:cover.mime,ext:cover.ext});
+ body+=para(t,'Title','center');
+ if(a)body+=para(a,'',"center");
+ cs.forEach(c=>{
+  body+=para(c.title,'Heading1');
+  c.paras.forEach(x=>{const m=x.match(PH);body+=m?pic(m[1],IMGS[m[1]]):para(x)});
+ });
+ const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+ const HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+ const add=(name,s,c)=>F.push({name,data:typeof s==='string'?enc.encode(s):s,c});
+ const exts=new Set([...used.values()].map(u=>u.im.ext));
+ add('[Content_Types].xml',HD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+[...exts].map(e=>`<Default Extension="${e}" ContentType="${e==='png'?'image/png':e==='gif'?'image/gif':'image/jpeg'}"/>`).join('')+'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>',true);
+ add('_rels/.rels',HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',true);
+ add('docProps/core.xml',HD+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${esc(t)}</dc:title>${a?`<dc:creator>${esc(a)}</dc:creator>`:''}<dc:language>uk-UA</dc:language></cp:coreProperties>`,true);
+ add('word/document.xml',HD+`<w:document ${NS}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`,true);
+ add('word/styles.xml',HD+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="uk-UA" w:eastAsia="uk-UA" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:before="2400" w:after="240"/><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:sz w:val="56"/><w:szCs w:val="56"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:pageBreakBefore/><w:spacing w:before="240" w:after="240"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style></w:styles>',true);
+ add('word/_rels/document.xml.rels',HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+[...used.values()].map(u=>`<Relationship Id="${u.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${u.name}"/>`).join('')+'</Relationships>',true);
+ used.forEach(u=>add('word/media/'+u.name,u.im.bytes,false));
+ const z=await zipAsync(F);
+ return new Blob([z],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+document.querySelectorAll('.fmts .btn').forEach(b=>b.onclick=async()=>{
  const f=b.dataset.f,tt=$('bt').value.trim(),n=tt?slug(tt):'переклад';
  if(f==='pdf')return printPdf();
  if(f==='epub')save(buildEpub(),n+'.epub');
  if(f==='fb2')save(buildFb2(),n+'.fb2');
  if(f==='html')save(new Blob([htmlDoc()],{type:'text/html;charset=utf-8'}),n+'.html');
  if(f==='txt')save(buildTxt(),n+'.txt');
+ try{
+  if(f==='docx')save(await buildDocx(),n+'.docx');
+  if(f==='fb2zip'){const by=await blobBytes(buildFb2());save(await zipAsync([{name:n+'.fb2',data:by,c:true}]),n+'.fb2.zip')}
+  if(f==='md'){
+   const r=buildMd(),by=new TextEncoder().encode(r.text);
+   if(!r.used.size)save(new Blob([by],{type:'text/markdown;charset=utf-8'}),n+'.md');
+   else{const fl=[{name:n+'.md',data:by,c:true}];r.used.forEach(id=>fl.push({name:`images/img${id}.${IMGS[id].ext}`,data:IMGS[id].bytes}));save(await zipAsync(fl),n+'_md.zip')}
+  }
+ }catch(e){$('m2').className='msg err';$('m2').textContent='Не вдалося зібрати файл: '+e.message}
 });
 
 // ===== автопереклад =====
@@ -886,6 +1087,7 @@ $('f0').onchange=async e=>{
  if(!src.trim()){$('m0').textContent='Файл порожній або нечитабельний.';$('m0').className='msg err';return}
  book.text=src;split();await restore();showFile(f);
  const ni=Object.keys(IMGS).length;if(ni)$('m0').textContent+=` Ілюстрацій: ${ni}.`;
+ if(lastEnc!=='utf-8')$('m0').textContent+=` Кодування: ${lastEnc}.`;
 };
 function paint(){
  const tot=chapters.map(()=>0),dn=tot.slice(),bad=tot.slice();

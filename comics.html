@@ -60,10 +60,11 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 #thumbs .s{margin-left:auto;font-size:12px;color:var(--muted)}
 #thumbs .s.done{color:var(--success)}
 #thumbs .s.err{color:var(--danger)}
-#stage{border:1px solid var(--border);border-radius:14px;background:#02091a;padding:10px;display:flex;justify-content:center;max-height:82vh;overflow:auto}
-#wrap{position:relative;width:100%;max-width:760px;line-height:0}
+#stage{border:1px solid var(--border);border-radius:14px;background:#02091a;padding:10px;display:flex;justify-content:center;align-items:flex-start;max-height:82vh;overflow:auto}
+#wrap{position:relative;flex:none;align-self:flex-start;width:100%;max-width:760px;line-height:0}
 #cv{width:100%;height:auto;display:block;background:#fff}
-#ov{position:absolute;inset:0}
+#ov{position:absolute;left:0;top:0;width:100%;height:100%}
+.shape{position:absolute;border:2px dashed #19c995;box-sizing:border-box;pointer-events:none}
 .box{position:absolute;border:2px solid #39a8ffcc;background:#39a8ff1c;cursor:move;touch-action:none}
 .box.sel{border-color:var(--gold);background:#ffc40026}
 .box.off{border-style:dashed;opacity:.8}
@@ -103,8 +104,9 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 <div class="row"><button class="btn alt" id="gchk" type="button">Перевірити ключ і завантажити моделі</button><label><input type="checkbox" id="grem"> Запам’ятати ключ на цьому комп’ютері</label></div>
 <label style="display:block">Імена героїв і терміни (необов’язково, по одному в рядок: оригінал = переклад)
 <textarea id="ctx" placeholder="Naruto = Наруто&#10;Hokage = Хокаге"></textarea></label>
-<label class="drop" id="dz" style="margin-top:12px"><strong>Перетягніть CBZ або зображення сторінок, або натисніть для вибору</strong><small>CBZ (ZIP), JPG, PNG, WebP. CBR (RAR) у браузері відкрити не можна — перепакуйте в CBZ.</small>
-<input type="file" id="f" multiple accept=".cbz,.zip,.cbr,.rar,image/*"></label>
+<label class="drop" id="dz" style="margin-top:12px"><strong>Перетягніть CBZ, PDF або зображення сторінок, або натисніть для вибору</strong><small>CBZ (ZIP), PDF, JPG, PNG, WebP. CBR (RAR) у браузері відкрити не можна — перепакуйте в CBZ.</small>
+<input type="file" id="f" multiple accept=".cbz,.zip,.cbr,.rar,.pdf,application/pdf,image/*"></label>
+<div class="row"><label class="btn alt sm" style="cursor:pointer">Вибрати папку із зображеннями<input type="file" id="fd" webkitdirectory multiple hidden></label></div>
 <div class="msg" id="st" role="status" aria-live="polite">Файл ще не вибрано.</div>
 </section>
 
@@ -117,6 +119,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 <button class="btn alt" id="orig" type="button">Показати оригінал</button>
 <button class="btn alt" id="jpg" type="button">Ця сторінка (JPG)</button>
 <button class="btn alt" id="cbz" type="button">Завантажити CBZ</button>
+<button class="btn alt" id="pdf" type="button">Завантажити PDF</button>
 <button class="btn alt" id="sv" type="button">Зберегти правки</button>
 <label class="btn alt" style="cursor:pointer">Відкрити правки<input type="file" id="ld" accept=".json,application/json" hidden></label>
 </div>
@@ -145,6 +148,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </main>
 </div>
 
+<script src="vendor/pdf.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -270,8 +274,9 @@ function ringColor(ctx,r){
  let near=0;for(let i=0;i<R.length;i++)if(Math.abs(.299*R[i]+.587*G[i]+.114*B[i]-lm)<25)near++;
  return {c,solid:R.length?near/R.length>=.75:true};
 }
-// Шукає внутрішню область бульбашки навколо тексту (заливка від кільця навколо рамки).
-function bubbleRect(ctx,r,c){
+// Шукає внутрішню область бульбашки навколо тексту (заливка від кільця навколо рамки)
+// і повертає її маску: межі по рядках дозволяють вписувати текст у справжню форму.
+function bubbleMask(ctx,r,c){
  const W=ctx.canvas.width,H=ctx.canvas.height,ex=r.w*1.2,ey=r.h*1.2;
  const cx0=Math.max(0,Math.floor(r.x-ex)),cy0=Math.max(0,Math.floor(r.y-ey)),cx1=Math.min(W,Math.ceil(r.x+r.w+ex)),cy1=Math.min(H,Math.ceil(r.y+r.h+ey));
  const cw=cx1-cx0,ch=cy1-cy0;
@@ -294,19 +299,68 @@ function bubbleRect(ctx,r,c){
   if(y>0){const q=k-cw;if(!seen[q]&&near(q*4)){seen[q]=1;stack.push(q)}}
  }
  if(touch||n<r.w*r.h*.5)return null;
+ const rowL=new Int32Array(ch).fill(-1),rowR=new Int32Array(ch).fill(-1);
+ for(let y=0;y<ch;y++){const o=y*cw;let l=-1,rr=-1;for(let x=0;x<cw;x++)if(seen[o+x]){if(l<0)l=x;rr=x}rowL[y]=l;rowR[y]=rr}
  minx=Math.min(minx,rx0);miny=Math.min(miny,ry0);maxx=Math.max(maxx,rx1);maxy=Math.max(maxy,ry1);
  const w=maxx-minx,h=maxy-miny;
- return {x:cx0+minx,y:cy0+miny,w,h,fill:n/(w*h)};
+ return {x:cx0+minx,y:cy0+miny,w,h,fill:n/(w*h),ox:cx0,oy:cy0,ch,rowL,rowR};
+}
+function bubbleRect(ctx,r,c){const m=bubbleMask(ctx,r,c);return m&&{x:m.x,y:m.y,w:m.w,h:m.h,fill:m.fill}}
+// Текст у формі: ширина кожного рядка обмежена шириною бульбашки на його висоті.
+// halfAt(y0,y1) — половина доступної ширини (px) на смузі [y0,y1); cy — центр тексту по вертикалі.
+function layoutShaped(text,halfAt,cy,measure,lo,hi,margin){
+ const words=String(text).split(/\s+/).filter(Boolean);
+ if(!words.length)return null;
+ const tryN=(s,N)=>{
+  const lh=s*1.18,top=cy-N*lh/2,lines=[];let i=0;
+  for(let li=0;li<N&&i<words.length;li++){
+   const lim=2*halfAt(top+li*lh,top+(li+1)*lh)*margin;
+   if(lim<=0)return null;
+   let cur='';
+   while(i<words.length){
+    const t=cur?cur+' '+words[i]:words[i];
+    if(!cur){if(measure(words[i],s)>lim)return null;cur=t;i++}
+    else if(measure(t,s)<=lim){cur=t;i++}
+    else break;
+   }
+   lines.push(cur);
+  }
+  return i<words.length?null:{lines,lh};
+ };
+ const attempt=s=>{
+  for(let N=1;N<=60;N++){
+   const r=tryN(s,N);if(!r)continue;
+   if(r.lines.length===N)return r;
+   const r2=tryN(s,r.lines.length);if(r2)return r2;
+  }
+  return null;
+ };
+ lo=lo||8;hi=Math.max(lo,Math.floor(hi||200));
+ if(!attempt(lo))return null;
+ let a=lo,b=hi;
+ while(a<b){const m=Math.ceil((a+b)/2);if(attempt(m))a=m;else b=m-1}
+ const r=attempt(a);
+ return {size:a,lines:r.lines,lh:r.lh};
 }
 const fam=()=>{const f=$('font').value;return f==='sys'?'"Segoe UI",Roboto,Arial,sans-serif':`'${f}',"Segoe UI",Arial,sans-serif`};
 function drawBlock(ctx,b,W,H,pad,family,expand){
  const r=rectOf(b.box,W,H,pad);
  const {c,solid}=ringColor(ctx,r);
  const lum=.299*c[0]+.587*c[1]+.114*c[2];
- let tr={x:r.x+r.w*.03,y:r.y+r.h*.03,w:r.w*.94,h:r.h*.94};
+ const meas=(t,s)=>{ctx.font=`${s}px ${family}`;return ctx.measureText(t).width};
+ let tr={x:r.x+r.w*.03,y:r.y+r.h*.03,w:r.w*.94,h:r.h*.94},shaped=null,shape=null;
+ const cx=r.x+r.w/2,cy=r.y+r.h/2;
  if(expand&&solid){
-  const bb=bubbleRect(ctx,r,c);
-  if(bb){const k=bb.fill>.8?.9:.7;tr={x:bb.x+bb.w*(1-k)/2,y:bb.y+bb.h*(1-k)/2,w:bb.w*k,h:bb.h*k}}
+  const m=bubbleMask(ctx,r,c);
+  if(m){
+   shape={x:m.x,y:m.y,w:m.w,h:m.h,round:m.fill<=.8};
+   const k=m.fill>.8?.9:.7;
+   tr={x:m.x+m.w*(1-k)/2,y:m.y+m.h*(1-k)/2,w:m.w*k,h:m.h*k};
+   const hw=new Float32Array(m.ch);
+   for(let y=0;y<m.ch;y++)hw[y]=m.rowL[y]<0?0:Math.max(0,Math.min(cx-(m.ox+m.rowL[y]),(m.ox+m.rowR[y]+1)-cx));
+   const halfAt=(y0,y1)=>{const a=Math.floor(y0-m.oy),z=Math.ceil(y1-m.oy)-1;if(a<0||z>=m.ch)return 0;let v=1e9;for(let y=a;y<=z;y++)v=Math.min(v,hw[y]);return v};
+   shaped=layoutShaped(b.uk,halfAt,cy,meas,8,Math.min(m.h*.5,H*.08),.92);
+  }
  }
  ctx.save();
  ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;
@@ -314,26 +368,44 @@ function drawBlock(ctx,b,W,H,pad,family,expand){
  ctx.beginPath();
  if(ctx.roundRect)ctx.roundRect(r.x,r.y,r.w,r.h,rad);else ctx.rect(r.x,r.y,r.w,r.h);
  ctx.fill();
- const m=(t,s)=>{ctx.font=`${s}px ${family}`;return ctx.measureText(t).width};
- const L=layoutText(b.uk,tr.w,tr.h,m,8,Math.min(tr.h,H*.08));
- const size=Math.max(6,L.size*(b.scale||1)),lh=size*1.18;
+ let size,lines,tcx,tcy;
+ if(shaped){size=Math.max(6,shaped.size*(b.scale||1));lines=shaped.lines;tcx=cx;tcy=cy}
+ else{
+  const L=layoutText(b.uk,tr.w,tr.h,meas,8,Math.min(tr.h,H*.08));
+  size=Math.max(6,L.size*(b.scale||1));lines=L.lines;tcx=tr.x+tr.w/2;tcy=tr.y+tr.h/2;
+ }
+ const lh=size*1.18;
  ctx.font=`${size}px ${family}`;ctx.textAlign='center';ctx.textBaseline='middle';
  const dark=lum>140;
  ctx.fillStyle=dark?'#111':'#fff';
- const cx=tr.x+tr.w/2,y0=tr.y+tr.h/2-L.lines.length*lh/2+lh/2;
- L.lines.forEach((ln,i)=>{
-  if(!solid){ctx.lineJoin='round';ctx.lineWidth=size/6;ctx.strokeStyle=dark?'#fff':'#000';ctx.strokeText(ln,cx,y0+i*lh)}
-  ctx.fillText(ln,cx,y0+i*lh);
+ const y0=tcy-lines.length*lh/2+lh/2;
+ lines.forEach((ln,i)=>{
+  if(!solid){ctx.lineJoin='round';ctx.lineWidth=size/6;ctx.strokeStyle=dark?'#fff':'#000';ctx.strokeText(ln,tcx,y0+i*lh)}
+  ctx.fillText(ln,tcx,y0+i*lh);
  });
  ctx.restore();
+ return shape;
 }
 function drawPage(ctx,p,img,orig){
  ctx.drawImage(img,0,0,p.w,p.h);
+ p.shapes=[];
  if(orig)return;
- const pad=(+$('pad').value||0)/100,f=fam();
- const ex=$('exp').checked;
- for(const b of p.blocks)if(b.on)drawBlock(ctx,b,p.w,p.h,pad,f,ex);
+ const pad=(+$('pad').value||0)/100,f=fam(),ex=$('exp').checked;
+ p.blocks.forEach((b,i)=>{if(b.on){const sh=drawBlock(ctx,b,p.w,p.h,pad,f,ex);if(sh)p.shapes.push({i,...sh})}});
 }
+function paintShapes(){
+ const ov=$('ov');ov.querySelectorAll('.shape').forEach(e=>e.remove());
+ const p=pages[cur];if(!p||!p.shapes||showOrig)return;
+ for(const s of p.shapes){
+  const d=document.createElement('div');d.className='shape';
+  d.style.left=s.x/p.w*100+'%';d.style.top=s.y/p.h*100+'%';d.style.width=s.w/p.w*100+'%';d.style.height=s.h/p.h*100+'%';
+  d.style.borderRadius=s.round?'50%':'12px';
+  ov.insertBefore(d,ov.firstChild);
+ }
+}
+// Шар із рамками завжди має розмір полотна (виправляє зсув рамок).
+function syncOv(){const c=$('cv'),o=$('ov');if(!c||!o||!c.clientWidth)return;o.style.width=c.clientWidth+'px';o.style.height=c.clientHeight+'px'}
+if(self.ResizeObserver)new ResizeObserver(syncOv).observe($('cv'));
 
 /* ---------- сторінки ---------- */
 const status=(m,e)=>{$('st').textContent=m;$('st').className='msg'+(e===true?' err':e==='ok'?' ok':'')};
@@ -347,23 +419,36 @@ async function addFiles(files){
    if(ext==='cbz'||ext==='zip'){
     const buf=new Uint8Array(await f.arrayBuffer()),Z=await zipEntries(buf);
     Object.keys(Z).filter(n=>imgExt.test(n)&&!n.endsWith('/')&&!/(^|\/)(__MACOSX\/|\.)/.test(n)).forEach(n=>list.push({name:n,get:()=>zipRead(buf,Z[n])}));
+   }else if(ext==='pdf'){
+    const L=self.pdfjsLib;
+    if(!L)throw new Error('Модуль читання PDF не завантажився (папка vendor поруч зі сторінкою).');
+    L.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+    const doc=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    for(let i=1;i<=doc.numPages;i++)list.push({name:f.name+'#'+String(i).padStart(4,'0'),render:()=>pdfPage(doc,i)});
    }else if(imgExt.test(f.name)||(f.type||'').startsWith('image/')){
-    list.push({name:f.name,get:async()=>new Uint8Array(await f.arrayBuffer())});
+    list.push({name:f.webkitRelativePath||f.name,get:async()=>new Uint8Array(await f.arrayBuffer())});
    }
   }
  }catch(e){status(e.message,true);return}
  if(!list.length){status('У вибраних файлах не знайдено зображень.',true);return}
  list.sort(natural);
  pages.forEach(releaseImg);
- pages=list.map(x=>({name:x.name,get:x.get,img:null,w:0,h:0,blocks:[],status:'new',err:''}));
+ pages=list.map(x=>({name:x.name,get:x.get,render:x.render,img:null,w:0,h:0,blocks:[],status:'new',err:''}));
  cur=-1;sel=-1;
  $('work').hidden=false;buildThumbs();
  status(`Сторінок: ${pages.length}. Виберіть ключ і модель, потім натисніть «Перекласти цю сторінку».`,'ok');
  await selectPage(0);
 }
 function releaseImg(p){if(p.img){try{p.img.close&&p.img.close()}catch(e){}p.img=null}}
+async function pdfPage(doc,i){
+ const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,1600/v1.width)});
+ const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+ await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+ return c;
+}
 async function getImg(p){
  if(p.img)return p.img;
+ if(p.render){const c=await p.render();p.w=c.width;p.h=c.height;return p.img=c}
  const bytes=await p.get();
  const type=/\.png$/i.test(p.name)?'image/png':/\.webp$/i.test(p.name)?'image/webp':/\.gif$/i.test(p.name)?'image/gif':'image/jpeg';
  const bm=await createImageBitmap(new Blob([bytes],{type}));
@@ -402,6 +487,7 @@ async function render(){
  const c=$('cv');
  if(c.width!==p.w||c.height!==p.h){c.width=p.w;c.height=p.h}
  drawPage(c.getContext('2d'),p,img,showOrig);
+ syncOv();paintShapes();
 }
 const sched=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
 
@@ -414,6 +500,7 @@ function buildOverlay(){
   const d=document.createElement('div');d.className='box'+(i===sel?' sel':'')+(b.on?'':' off');d.dataset.i=i;
   d.innerHTML=`<b>${i+1}</b><div class="hd"></div>`;placeBox(d,b);ov.appendChild(d);
  });
+ paintShapes();
  const ol=$('bl');ol.innerHTML='';
  p.blocks.forEach((b,i)=>{
   const li=document.createElement('li');li.className=i===sel?'sel':'';
@@ -541,7 +628,7 @@ async function translatePage(i){
  buildThumbs();
  if(i===cur){sel=-1;await render();buildOverlay();fillEditor()}
 }
-function ui(run){['tr1','trall','cbz','jpg','sv'].forEach(id=>$(id).disabled=run);$('stop').hidden=!run}
+function ui(run){['tr1','trall','cbz','pdf','jpg','sv'].forEach(id=>$(id).disabled=run);$('stop').hidden=!run}
 function needKey(){if(!$('gk').value.trim()||$('gm').disabled){status('Спершу введіть ключ і натисніть «Перевірити ключ і завантажити моделі».',true);return true}return false}
 $('tr1').onclick=async()=>{
  if(busy||needKey())return;busy=true;stop=false;ui(true);status('Перекладаю сторінку…');
@@ -594,6 +681,42 @@ $('cbz').onclick=async()=>{
  }catch(e){status('Не вдалося зібрати CBZ: '+e.message,true)}
  busy=false;ui(false);
 };
+
+function buildPdf(items){
+ const enc=new TextEncoder(),parts=[],offs=[];let off=0;
+ const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);off+=b.length};
+ const obj=(n,fn)=>{offs[n]=off;push(`${n} 0 obj\n`);fn();push('endobj\n')};
+ push('%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n');
+ const N=items.length;
+ obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>\n'));
+ obj(2,()=>push(`<< /Type /Pages /Count ${N} /Kids [${items.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] >>\n`));
+ items.forEach((it,i)=>{
+  const pn=3+3*i,cn=pn+1,im=pn+2,W=595.28,H=+(W*it.h/it.w).toFixed(2);
+  obj(pn,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>\n`));
+  const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q\n`;
+  obj(cn,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}endstream\n`));
+  obj(im,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${it.w} /Height ${it.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${it.jpg.length} >>\nstream\n`);push(it.jpg);push('\nendstream\n')});
+ });
+ const total=3+3*N,xr=off;
+ push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+ for(let n=1;n<total;n++)push(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+ push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+$('pdf').onclick=async()=>{
+ if(busy||!pages.length)return;busy=true;ui(true);
+ try{
+  const items=[];
+  for(let i=0;i<pages.length;i++){
+   status(`Збираю PDF: сторінка ${i+1} з ${pages.length}…`);
+   const p=pages[i],jpg=await renderTo(p);
+   items.push({jpg,w:p.w,h:p.h});
+  }
+  save(buildPdf(items),'комікс_українською.pdf');
+  status('PDF готовий. Сторінки без перекладу збережено в оригіналі.','ok');
+ }catch(e){status('Не вдалося зібрати PDF: '+e.message,true)}
+ busy=false;ui(false);
+};
 $('sv').onclick=()=>{
  const data={v:1,pages:pages.map(p=>({name:p.name,status:p.status,blocks:p.blocks}))};
  save(new Blob([JSON.stringify(data)],{type:'application/json'}),'правки_коміксу.json');
@@ -613,6 +736,7 @@ $('ld').onchange=async e=>{
 
 /* ---------- вибір файлів ---------- */
 $('f').onchange=e=>{if(e.target.files.length)addFiles([...e.target.files])};
+$('fd').onchange=e=>{if(e.target.files.length)addFiles([...e.target.files])};
 const dz=$('dz');
 ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));

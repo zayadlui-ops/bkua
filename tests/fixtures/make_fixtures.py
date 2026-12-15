@@ -122,3 +122,47 @@ for n in ['page10.png', 'page2.png', 'page1.png']:
 z.writestr('__MACOSX/pages/._page1.png', b'junk', zipfile.ZIP_STORED)
 z.writestr('notes.txt', 'не зображення', zipfile.ZIP_DEFLATED)
 z.close()
+
+# ---- кодування, DOCX, FB2.ZIP, PDF-комікс ----
+UK = """Розділ 1
+
+Їжак і єнот зустрілися біля ґанку. Це була звичайна розмова про життя, про дітей та про те, як швидко минає час.
+
+Розділ 2
+
+Інший ранок почався з дощу. Вони сиділи в кімнаті й мовчали, поки не прийшла мама.
+"""
+open('sample_cp1251.txt', 'wb').write(UK.encode('cp1251'))
+open('sample_koi8u.txt', 'wb').write(UK.encode('koi8-u'))
+fb2_uk = '''<?xml version="1.0" encoding="windows-1251"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0"><description><title-info><book-title>Їжак та єнот</book-title></title-info></description>
+<body><section><title><p>Розділ 1</p></title><p>Їжак і єнот зустрілися біля ґанку.</p></section><section><title><p>Розділ 2</p></title><p>Інший ранок почався з дощу.</p></section></body></FictionBook>'''
+open('sample_cp1251.fb2', 'wb').write(fb2_uk.encode('cp1251'))
+z = zipfile.ZipFile('sample.fb2.zip', 'w')
+z.writestr('книга/book.fb2', open('sample.fb2', 'rb').read(), zipfile.ZIP_DEFLATED)
+z.close()
+try:
+    import docx
+    from docx.shared import Inches
+    d = docx.Document()
+    d.core_properties.title = 'Тестовий документ'
+    d.add_heading('Розділ перший', level=1)
+    d.add_paragraph('Перший абзац першого розділу.')
+    d.add_picture('picture.png', width=Inches(2))
+    d.add_paragraph('Абзац після ілюстрації.')
+    t = d.add_table(rows=1, cols=2); t.rows[0].cells[0].text = 'Клітинка А'; t.rows[0].cells[1].text = 'Клітинка Б'
+    d.add_heading('Розділ другий', level=1)
+    d.add_paragraph('Текст другого розділу.')
+    d.add_heading('Підрозділ', level=3)
+    d.save('sample.docx')
+except ImportError:
+    print('python-docx не встановлено: sample.docx не створено')
+try:
+    from reportlab.pdfgen import canvas as rc
+    from reportlab.lib.pagesizes import A5 as _A5
+    c = rc.Canvas('comic.pdf', pagesize=(_A5[0], _A5[0] * 1000 / 700))
+    for _ in range(2):
+        c.drawImage('comic_page.png', 0, 0, width=_A5[0], height=_A5[0] * 1000 / 700); c.showPage()
+    c.save()
+except ImportError:
+    print('reportlab не встановлено')

@@ -10,7 +10,7 @@ const group = t => console.log('\n' + t);
 (async () => {
   const dom = await JSDOM.fromFile(path.join(root, 'index.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
   const w = dom.window; await new Promise(r => setTimeout(r, 800));
-  Object.assign(w, { TextEncoder, TextDecoder, ReadableStream, DecompressionStream, Response });
+  Object.assign(w, { TextEncoder, TextDecoder, ReadableStream, DecompressionStream, CompressionStream, Response });
   w.Blob.prototype.arrayBuffer = function () { return new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsArrayBuffer(this) }) };
   const E = c => w.eval(c);
   const file = (n, name) => new w.File([fs.readFileSync(fx(n))], name || n);
@@ -89,6 +89,56 @@ const group = t => console.log('\n' + t);
   ok(/^# Розділ 1/.test(pt2), 'без закладок розділи знаходяться за розміром шрифту');
   let err = ''; try { await w.pdfToText(await open('scan.pdf'), lib.OPS, mk, null, false, null) } catch (e) { err = e.message }
   ok(/OCR/.test(err), 'скан без тексту дає зрозуміле повідомлення про OCR');
+
+
+  group('Кодування TXT і FB2');
+  for (const [n, label] of [['sample_cp1251.txt', 'windows-1251'], ['sample_koi8u.txt', 'koi8-u']]) {
+    fresh(); const tt = await w.loadBook(file(n));
+    ok(tt.includes('Їжак і єнот зустрілися біля ґанку') && E('lastEnc') === label, `${n}: кодування визначено як ${label}, текст читається`);
+  }
+  fresh(); const f1251 = await w.loadBook(file('sample_cp1251.fb2'));
+  ok(f1251.includes('Інший ранок почався з дощу') && E('book.name') === 'Їжак та єнот', 'FB2 в Windows-1251 читається за оголошеним кодуванням');
+  fresh(); const u8 = await w.loadBook(new w.File([Buffer.from('Привіт, світе! Це тест UTF-8.', 'utf8')], 'u.txt'));
+  ok(u8.startsWith('Привіт') && E('lastEnc') === 'utf-8', 'UTF-8 лишається UTF-8');
+  E("document.getElementById('enc').value='koi8-u'"); fresh();
+  const forced = await w.loadBook(file('sample_cp1251.txt'));
+  ok(!forced.includes('Їжак'), 'ручний вибір кодування має пріоритет над автоматичним');
+  E("document.getElementById('enc').value='auto'");
+
+  group('DOCX і FB2.ZIP (вхід)');
+  fresh(); let dx = await w.loadBook(file('sample.docx'));
+  ok(dx.startsWith('# Розділ перший') && dx.includes('# Розділ другий'), 'DOCX: заголовки стали розділами');
+  ok(/Перший абзац[^]*\[\[IMG:1\]\][^]*Абзац після ілюстрації/.test(dx), 'DOCX: ілюстрація на своєму місці');
+  ok(dx.includes('Клітинка А') && dx.includes('Клітинка Б'), 'DOCX: текст таблиці не загублено');
+  ok(!dx.includes('# Підрозділ') && dx.includes('Підрозділ'), 'DOCX: заголовок 3-го рівня не створює розділ');
+  ok(E('book.name') === 'Тестовий документ', 'DOCX: назва з властивостей документа');
+  fresh(); const fz = await w.loadBook(file('sample.fb2.zip'));
+  ok(fz.includes('# Розділ 1') && /\[\[IMG:1\]\]/.test(fz) && E('book.name') === 'Тестова книга', 'FB2.ZIP розпаковано і прочитано разом з ілюстрацією');
+  let un = ''; try { await w.loadBook(new w.File([new Uint8Array(4)], 'a.mobi')) } catch (e) { un = e.message }
+  ok(/EPUB/.test(un), 'MOBI відхилено з порадою перетворити на EPUB');
+
+  group('DOCX, Markdown, FB2.ZIP (вихід)');
+  fresh(); E('resetImgs()');
+  await w.loadBook(file('sample2.epub'));
+  E("parts=[{name:'001.txt',text:'Розділ A\\n\\nПерший абзац.\\n\\n[[IMG:1]]\\n\\nДругий абзац з <тегами> & символами.'},{name:'002.txt',text:'Розділ B\\n\\nТекст B.'}]");
+  E("document.getElementById('bt').value='Книга & тест';document.getElementById('au').value='Автор Тестовий'");
+  const docxBlob = await E('buildDocx()');
+  const docxBytes = await readBlob(docxBlob, false);
+  fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, 'out', 'built.docx'), docxBytes);
+  const dz = await w.zipEntries(new Uint8Array(docxBytes));
+  ok(dz['word/document.xml'] && dz['[Content_Types].xml'] && Object.keys(dz).some(n => n.startsWith('word/media/')), 'DOCX містить document.xml, типи вмісту й картинки');
+  ok(dz['word/document.xml'].m === 8, 'XML у DOCX стиснуто (deflate)');
+  const dxml = Buffer.from(await w.zipRead(new Uint8Array(docxBytes), dz['word/document.xml'])).toString('utf8');
+  ok(!new w.DOMParser().parseFromString(dxml, 'text/xml').querySelector('parsererror') && dxml.includes('&lt;тегами&gt; &amp; символами'), 'document.xml — коректний XML, спецсимволи екрановано');
+  const back2 = await w.loadBook(new w.File([docxBytes], 'built.docx'));
+  ok(back2.includes('# Розділ A') && back2.includes('# Розділ B') && /\[\[IMG:1\]\]/.test(back2) && E('book.name') === 'Книга & тест', 'DOCX, зібраний сайтом, сайт же і читає (розділи, картинка, назва)');
+  const md = E('buildMd()');
+  ok(md.text.startsWith('# Книга & тест') && md.text.includes('## Розділ A') && md.text.includes('![](images/img1.png)') && md.used.size === 1, 'Markdown: заголовки й посилання на ілюстрації');
+  const fbz = await E("zipAsync([{name:'b.fb2',data:new TextEncoder().encode('<x>'+'a'.repeat(500)+'</x>'),c:true}])");
+  const fbzBytes = await readBlob(fbz, false); const fe = await w.zipEntries(new Uint8Array(fbzBytes));
+  const fread = Buffer.from(await w.zipRead(new Uint8Array(fbzBytes), fe['b.fb2'])).toString();
+  ok(fe['b.fb2'].m === 8 && fread.length === 507 && fread.startsWith('<x>'), 'ZIP зі стисненням: записується й читається назад без втрат');
 
   console.log(`\nПідсумок: ${pass} успішно, ${fail} помилок`);
   process.exit(fail ? 1 : 0);
